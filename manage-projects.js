@@ -1,4 +1,4 @@
-import {client,esc,result,field,area,select,check,modal,saveRecord,fail,message} from './community-core.js?v=20260927b';
+import {client,esc,result,field,area,select,check,modal,saveRecord,fail,message} from './community-core.js?v=20261213';
 import {youtubeId} from './gallery-media.js';
 import {prepareVideo} from './video-upload.js';
 let projects=[];

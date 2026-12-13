@@ -1,5 +1,5 @@
-import {client,auth,nav,message,errorText,esc,result,empty,external} from './community-core.js?v=20260927b';
-import {mediaView} from './gallery-view.js?v=20260927b';
+import {client,auth,nav,message,errorText,esc,result,empty,external} from './community-core.js?v=20261213';
+import {mediaView} from './gallery-view.js?v=20261213';
 import {loadVisits,canCountVisit} from './site-visits.js';
 const view=document.getElementById('view');let account={};
 try {

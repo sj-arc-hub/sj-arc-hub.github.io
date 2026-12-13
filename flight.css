@@ -1,0 +1,37 @@
+.flight-lab{background:#143f33;color:#fff;overflow:hidden;word-break:keep-all}
+.lab-inner{display:grid;grid-template-columns: .92fr 1fr 1fr;align-items:center;gap:24px;max-width:1200px;margin:auto;padding:56px 40px}
+.lab-inner p,.flight-tag{font:600 12px/1.5 monospace;letter-spacing:.12em;color:#cef39e}
+.lab-inner h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;color:white;margin:10px 0 22px;font-weight:750}
+.lab-inner .lab-more{color:#e7f6da;font-size:15px;border-bottom:1px solid #8eae94;padding-bottom:5px}
+.lab-tool{display:block;background:white;border-radius:18px;overflow:hidden}
+.lab-tool img{display:block;width:100%;aspect-ratio:2;object-fit:cover;background:#edf3e8}
+.lab-tool span{display:grid;gap:4px;padding:18px 22px;color:#183f31;font-size:19px;letter-spacing:-.035em}
+.lab-tool small{font-size:14px;color:#546b60}
+[data-page=projects] .flight-lab{border-radius:22px;margin-top:36px}
+#flight-intro{padding-block:clamp(40px,6vw,80px);position:relative;isolation:isolate}
+#flight-intro:before{content:'';position:absolute;inset:0 0 0 55%;z-index:-1;background:radial-gradient(#b7d3bd 1px,transparent 1px) 0 0/18px 18px;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+#flight-intro .relative{padding:9px;background:white;box-shadow:0 18px 40px #123d3021;transform:rotate(1.6deg)}
+.flight-tag{display:block;padding:12px 12px 4px;color:#236344}
+.flight-tag:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#7fb749;margin-right:9px}
+#flight-intro h1{letter-spacing:-.065em;text-wrap:balance;word-break:keep-all}
+#flight-intro h1 span{background:linear-gradient(#d7efac,#d7efac) left bottom/100% .22em no-repeat}
+#recent-activities .home-content-card{box-shadow:0 8px 24px #193f300c}
+#recent-activities h3{letter-spacing:-.03em}
+#recent-activities .home-date{font-weight:650;color:#236344}
+[aria-label="주 메뉴"] a{padding-inline:10px;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+.lab-tool,#recent-activities article{transition:transform .22s ease,box-shadow .22s ease}
+.lab-tool:hover,#recent-activities article:hover{transform:translateY(-5px);box-shadow:0 12px 26px #10291e24}
+}
+@media(max-width:960px){
+.lab-inner{grid-template-columns:1fr 1fr;padding:38px 20px;gap:18px}
+.lab-inner>div{grid-column:1/-1;margin-bottom:12px}
+.lab-inner h2{margin-bottom:10px}
+}
+@media(max-width:620px){
+.lab-inner{grid-template-columns:1fr}
+#flight-intro .relative{transform:none}
+#flight-intro:before{display:none}
+#flight-intro h1{font-size:clamp(30px,9.5vw,38px)}
+#hero-join-btn,#hero-gallery-btn{padding-inline:15px;font-size:15px}
+}

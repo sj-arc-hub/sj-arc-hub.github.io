@@ -1,6 +1,6 @@
-import {mediaView} from './gallery-view.js?v=20260927b';
+import {mediaView} from './gallery-view.js?v=20261213';
 import {loadVisits,canCountVisit} from './site-visits.js';
-import {client,esc,result,rpc,auth,nav,message,errorText,photoUrl,external,options,field,area,select,empty,categories,albumCategories,statuses,levelLabel,task,modal,attachFile,downloadFile,fail} from './community-core.js?v=20260927b';
+import {client,esc,result,rpc,auth,nav,message,errorText,photoUrl,external,options,field,area,select,empty,categories,albumCategories,statuses,levelLabel,task,modal,attachFile,downloadFile,fail} from './community-core.js?v=20261213';
 const page=document.body.dataset.page, view=document.getElementById('view'), params=new URLSearchParams(location.search);
 let account={},post=null,files=[],request=null,reviews=[];
 const id=params.get('id');

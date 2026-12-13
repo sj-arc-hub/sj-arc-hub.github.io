@@ -1,5 +1,5 @@
-import {client,esc,photoUrl} from './community-core.js?v=20260927b';
-import {mediaView} from './gallery-view.js?v=20260927b';
+import {client,esc,photoUrl} from './community-core.js?v=20261213';
+import {mediaView} from './gallery-view.js?v=20261213';
 import {loadVisits,canCountVisit} from './site-visits.js';
 const byId=id=>document.getElementById(id);
 async function recent(){
@@ -14,7 +14,8 @@ async function outcomes(){
  const box=byId('project-outcomes');if(!box)return;
  try{
   const {data,error}=await client.from('club_projects').select('*').eq('published',true).order('sort_order').order('updated_at',{ascending:false}).limit(3);if(error)throw error;
-  box.innerHTML=data.length?data.map(p=>`<article class="home-content-card">${mediaView({...p,caption:p.title})}<div class="home-card-body"><h3>${esc(p.title)}</h3><p>${esc(p.description.slice(0,220))}</p>${p.technologies?`<p class="home-date">${esc(p.technologies)}</p>`:''}<a class="home-card-link" href="./SJ-ARC-Projects.dc.html#project-${esc(p.id)}">결과물 자세히 보기 →</a></div></article>`).join(''):'<p class="home-empty">아직 등록된 프로젝트 영상이 없습니다.<br>직접 만든 결과물과 시연 영상을 이곳에 공유할 예정입니다.</p>';
+  box.innerHTML=data.length?data.map(p=>`<article class="home-content-card">${mediaView({...p,caption:p.title})}<div class="home-card-body"><h3>${esc(p.title)}</h3><p>${esc(p.description.slice(0,220))}</p>${p.technologies?`<p class="home-date">${esc(p.technologies)}</p>`:''}<a class="home-card-link" href="./SJ-ARC-Projects.dc.html#project-${esc(p.id)}">결과물 자세히 보기 →</a></div></article>`).join(''):'';
+  box.closest('section').hidden=!data.length;
  }catch{box.innerHTML='<p class="home-empty">프로젝트 결과물 공간을 준비하고 있습니다.</p>';}
 }
 async function visits(){
