@@ -1,4 +1,4 @@
-import {copyFields} from './site-copy-schema.js?v=20261213';
+import {copyFields} from './site-copy-schema.js?v=20261214';
 export {copyFields};
 const definitions=new Map(copyFields.map(field=>[field.key,field]));
 export const defaultCopy=Object.freeze(Object.fromEntries(copyFields.map(field=>[field.key,field.default])));
@@ -37,7 +37,13 @@ export function createCopyApi(client){
     async read(){
       const {data,error}=await client.from('site_copy').select('id,content,revision,updated_at').eq('id',1).single();
       if(error)throw error;
-      return {...data,content:normalizeCopy(data.content)};
+      const content=normalizeCopy(data.content);
+      // Only migrate the original published heading until the next editor save.
+      if(data.revision<=3){
+        if(content['hero.title']==='함께 만들고,\n함께 날리는 우리.')content['hero.title']=defaultCopy['hero.title'];
+        if(content['hero.eyebrow']==='SEJONG CYBER UNIV. DRONE CLUB')content['hero.eyebrow']=defaultCopy['hero.eyebrow'];
+      }
+      return {...data,content};
     },
     async publish(input,revision){
       const content=normalizeCopy(input,{strict:true});

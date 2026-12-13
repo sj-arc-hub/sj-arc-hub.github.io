@@ -1,3 +1,4 @@
+import {albumId as filmAlbum} from './film-library.js';
 import {mediaView} from './gallery-view.js?v=20261213';
 import {loadVisits,canCountVisit} from './site-visits.js';
 import {client,esc,result,rpc,auth,nav,message,errorText,photoUrl,external,options,field,area,select,empty,categories,albumCategories,statuses,levelLabel,task,modal,attachFile,downloadFile,fail} from './community-core.js?v=20261213';
@@ -28,7 +29,7 @@ async function directory() {
 }
 async function gallery() {
   if(id) {
-    const album=await result(client.from('albums').select('*').eq('id',id).eq('published',true).single());
+    const album=await result(client.from('albums').select('*').neq('id',filmAlbum).eq('id',id).eq('published',true).single());
     const photos=await result(client.from('album_photos').select('*').eq('album_id',id).eq('active',true).order('sort_order').order('updated_at'));
     view.innerHTML=`<a href="./SJ-ARC-Gallery.dc.html">← 앨범 목록</a>`+heading(album.title,`${album.event_date} · ${album.category}`,manager('gallery'))+
       `<p class="body-text">${esc(album.description)}</p>`+(photos.length?`<div class="grid">${photos.map(p=>`<figure class="card">${mediaView(p)}<figcaption class="photo-caption">${esc(p.caption)}</figcaption></figure>`).join('')}</div>`:empty('등록된 사진·동영상이 없습니다.'));
@@ -36,7 +37,7 @@ async function gallery() {
   }
   const cat=params.get('category')||'',offset=Math.max(0,Number(params.get('page'))||0)*24;
   // '*' keeps existing photo albums readable before the optional video migration is applied.
-  let query=client.from('albums').select('*,album_photos(*)',{count:'exact'}).eq('published',true).eq('album_photos.active',true).order('sort_order',{referencedTable:'album_photos'}).limit(1,{referencedTable:'album_photos'}).order('event_date',{ascending:false}).range(offset,offset+23);
+  let query=client.from('albums').select('*,album_photos(*)',{count:'exact'}).neq('id',filmAlbum).eq('published',true).eq('album_photos.active',true).order('sort_order',{referencedTable:'album_photos'}).limit(1,{referencedTable:'album_photos'}).order('event_date',{ascending:false}).range(offset,offset+23);
   if(cat)query=query.eq('category',cat);
   const {data,error,count}=await query;if(error)throw error;
   view.innerHTML=heading('활동 갤러리','제작부터 비행까지, 사진과 영상으로 함께한 활동을 모았습니다.',manager('gallery'))+

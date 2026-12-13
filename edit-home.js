@@ -1,4 +1,4 @@
-import {copyFields,normalizeCopy,createCopyApi,copyError} from './site-copy.js?v=20261213';
+import {copyFields,normalizeCopy,createCopyApi,copyError} from './site-copy.js?v=20261214';
 const el=id=>document.getElementById(id);
 let api,client,site,saved,dirty=false,busy=false,accountId=null,authVersion=0;
 const inputs=new Map();

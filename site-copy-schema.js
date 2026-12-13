@@ -1,11 +1,11 @@
 export const copyFields = [
   {
     "key": "hero.eyebrow",
-    "label": "상단 영문 소개",
+    "label": "상단 소개",
     "group": "첫 화면",
     "type": "text",
     "max": 100,
-    "default": "SEJONG CYBER UNIV. DRONE CLUB"
+    "default": "세종사이버대학교 드론 동아리"
   },
   {
     "key": "hero.title",
@@ -13,7 +13,7 @@ export const copyFields = [
     "group": "첫 화면",
     "type": "text",
     "max": 100,
-    "default": "함께 만들고,\n함께 날리는 우리."
+    "default": "우리 손으로,\n하늘까지."
   },
   {
     "key": "hero.description",

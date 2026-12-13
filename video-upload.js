@@ -15,6 +15,6 @@ export async function prepareVideo(file) {
     canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale);
     canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
     const poster=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',0.8));
-    return {...info,poster};
+    return {...info,poster,duration:video.duration};
   }finally{video.removeAttribute('src');video.load();URL.revokeObjectURL(url);}
 }

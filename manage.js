@@ -1,3 +1,5 @@
+import {filmManagement,filmForm} from './manage-films.js';
+import {albumId as filmAlbum} from './film-library.js';
 import {directMember} from './direct-member.js';
 import {queue,review} from './review-applications.js';
 import {mediaView} from './gallery-view.js?v=20261213';
@@ -7,7 +9,7 @@ import {projectManagement,projectForm} from './manage-projects.js';
 import {client,esc,result,rpc,auth,nav,message,errorText,photoUrl,options,field,area,select,check,empty,albumCategories,statuses,levelLabel,task,modal,uploadPhoto,saveRecord,today,fail} from './community-core.js?v=20261213';
 const view=document.getElementById('view'),params=new URLSearchParams(location.search),section=params.get('section')||'team';
 let account={},people=[],members=[],accounts=[],albums=[],photos=[],requests=[],posts=[];
-const tabs=[['team','운영진 소개'],['members','명단·레벨'],['accounts','회원 승인'],['gallery','갤러리'],['projects','프로젝트 결과물'],['reviews','승급 심사'],['posts','게시글 관리']];
+const tabs=[['team','운영진 소개'],['members','명단·레벨'],['accounts','회원 승인'],['gallery','갤러리'],['films','홈 영상'],['projects','프로젝트 결과물'],['reviews','승급 심사'],['posts','게시글 관리']];
 const toolbar=(text,action,label='추가')=>`<div class="heading"><div><h2>${text}</h2></div><button class="primary" data-action="${action}">${esc(label)}</button></div>`;
 const table=(heads,rows)=>rows.length?`<div class="table-wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`:empty('등록된 항목이 없습니다.');
 const editButton=(action,id,label='수정')=>`<button data-action="${action}" data-id="${id}">${label}</button>`;
@@ -15,6 +17,7 @@ function frame(body) {
   view.innerHTML=`<div class="heading"><div><h1>홈페이지 콘텐츠 관리</h1><p>내용을 저장하면 홈페이지에 반영됩니다.</p></div><a href="./admin.html">대표 사진·내 계정</a></div><nav class="tabs" aria-label="관리 메뉴">${tabs.map(([key,label])=>`<a href="?section=${key}" ${section===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>${body}`;
 }
 async function load() {
+  if(section==='films'){frame(await filmManagement());return;}
   if(section==='projects'){frame(await projectManagement());return;}
   if(section==='team') {
     people=await result(client.from('team_people').select('*').order('sort_order').order('name'));
@@ -27,7 +30,7 @@ async function load() {
     [members,accounts]=await Promise.all([result(client.from('club_members').select('*').order('name')),rpc('cm_accounts',{})]);
     frame('<div class="actions"><a class="primary" href="?section=members&amp;add=direct">회원 간편 등록</a> Google 로그인 없이 명단에 추가</div>'+await queue(accounts)+`<h2>계정 및 권한 관리</h2><p>신규 회원은 위 신청서에서 심사하세요. 기존 회원의 명단 연결과 운영진 지정은 아래에서 관리합니다.</p>`+table(['계정','이름','현재 권한','관리'],accounts.map(a=>`<tr><td>${esc(a.email)}</td><td>${esc(a.display_name)}</td><td>${esc({pending:'승인 대기',member:'동아리원',admin:'운영진'}[a.role])}</td><td>${a.id===account.user.id?'내 운영진 계정':editButton('account',a.id,'승인·권한 변경')}</td></tr>`)));
   } else if(section==='gallery') {
-    albums=await result(client.from('albums').select('*').order('event_date',{ascending:false}));
+    albums=await result(client.from('albums').select('*').neq('id',filmAlbum).order('event_date',{ascending:false}));
     const album=albums.find(a=>a.id===params.get('album'));
     if(album) {
       photos=await result(client.from('album_photos').select('*').eq('album_id',album.id).order('sort_order').order('updated_at'));
@@ -106,6 +109,7 @@ function albumForm(id) {
 view.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');if(!button||!account.admin)return;
   const {action,id}=button.dataset;
+  if(action==='film')return filmForm(id,saved);
   if(action==='project')return projectForm(id,saved);
   if(action==='person')return personForm(id);
   if(action==='direct')return directMember(saved);
