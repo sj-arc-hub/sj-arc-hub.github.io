@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>내 계정과 가입 신청 · SJ-ARC</title>
-  <link rel="stylesheet" href="./admin.css?v=1213a">
-  <script type="module" src="./admin.js?v=1213a"></script>
+  <link rel="stylesheet" href="./admin.css?v=1213b">
+  <script type="module" src="./admin.js?v=1213b"></script>
 </head>
 <body>
   <header class="header"><a class="brand" href="./SJ-ARC-Home.dc.html"><img src="./assets/sjarc-flight-mark.svg" alt="">SJ-ARC</a><a href="./SJ-ARC-Home.dc.html">홈페이지로 돌아가기 →</a></header>
@@ -18,7 +18,7 @@
 
     <section id="signed-out" class="panel" hidden>
       <h2>Google 로그인</h2>
-      <p>회원 명단에 연결할 Google 계정을 사용해 주세요. 로그인 후 가입 신청서를 작성해 주세요.</p>
+      <p>회원 명단에 연결할 Google 계정을 사용해 주세요. 로그인 후 가입 신청서를 작성해 주세요. 신청이 어려우시면 운영진에게 직접 등록을 요청하세요. <a href="mailto:chungh@sjcu.ac.kr">이메일 문의</a></p>
       <button id="login" type="button" class="primary">Google 계정으로 로그인</button>
     </section>
 
@@ -29,14 +29,14 @@
 
     <section id="pending" class="panel" hidden>
       <h2 id="member-heading">회원 승인을 기다리고 있습니다</h2>
-      <p id="member-description">신청서를 확인하고 있습니다.</p><div id="application"></div>
+      <p id="member-description">신청서를 확인하고 있습니다.</p><p class="hint" id="direct-help" hidden>이미 운영진이 명단에 등록한 경우 신청서를 다시 작성하지 않아도 됩니다. 운영진에게 로그인한 이메일을 알려 계정 연결을 요청하세요.</p><div id="application"></div>
       <div class="actions"><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a><a href="./SJ-ARC-Levels.dc.html">레벨 현황 →</a></div>
     </section>
 
     <section id="management" class="panel" hidden>
       <h2>홈페이지 콘텐츠</h2>
       <p>운영진 소개, 회원 명단, 갤러리, 게시글과 승급 심사를 관리합니다.</p>
-      <div class="actions"><a class="primary" href="./edit-home.html">홈페이지 문구 편집 →</a><a href="./manage.html">콘텐츠 관리 열기 →</a><a href="./manage.html?section=accounts">가입 신청 심사 →</a><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a></div>
+      <div class="actions"><a class="primary" href="./edit-home.html">홈페이지 문구 편집 →</a><a href="./manage.html">콘텐츠 관리 열기 →</a><a class="primary" href="./manage.html?section=members&amp;add=direct">회원 간편 등록 →</a><a href="./manage.html?section=accounts">가입 신청 심사 →</a><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a></div>
     </section>
 
     <section id="editor" class="panel" hidden>

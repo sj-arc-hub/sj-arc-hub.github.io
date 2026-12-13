@@ -74,6 +74,7 @@ async function refreshAccount() {
       el('pending').hidden = false;
       el('member-heading').textContent = profile.role === 'member' ? '동아리원으로 승인됐습니다' : '동아리 가입 신청';
       el('member-description').textContent = profile.role === 'member' ? '게시판에서 글을 작성하고, 자료를 첨부해 승급 심사를 요청할 수 있습니다.' : '재학생·휴학생·졸업생 모두 신청할 수 있습니다.';
+      el('direct-help').hidden=profile.role!=='pending';
       if(profile.role==='pending'){const root=document.createElement('div');el('application').append(root);await application(client,session.user,root);if(version!==accountVersion)return;}
       status(profile.role==='pending'?'가입 신청과 심사 결과를 아래에서 확인하세요.':'로그인했습니다. 아래에서 게시판과 레벨 현황을 열 수 있습니다.');
       return;

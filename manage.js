@@ -1,3 +1,4 @@
+import {directMember} from './direct-member.js';
 import {queue,review} from './review-applications.js';
 import {mediaView} from './gallery-view.js?v=20261213';
 import {youtubeId} from './gallery-media.js';
@@ -20,11 +21,11 @@ async function load() {
     frame(toolbar('운영진 & 지도교수','person')+table(['이름','구분·직함','공개','관리'],people.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(({advisor:'지도교수',mentor:'지도·자문',staff:'운영진'}[p.kind]))} · ${esc(p.title)}</td><td>${p.active?'공개':'숨김'}</td><td>${editButton('person',p.id)}</td></tr>`)));
   } else if(section==='members') {
     [members,accounts]=await Promise.all([result(client.from('club_members').select('*').order('name')),rpc('cm_accounts',{})]);
-    frame(toolbar('회원 명단·레벨','member','회원 직접 등록')+`<p class="small muted">이름·트랙·레벨·점수·최근 승급일은 공개됩니다. 내부 메모와 Google 계정은 방문자에게 공개하지 않습니다.</p><p>‘회원 직접 등록’에서 이름, 운영/개발, 레벨, 근거를 입력하세요.</p><details><summary>일괄 등록·이전 기록</summary><div class="actions"><button data-action="import-members">명단 일괄 등록</button><button data-action="legacy-backup">이 브라우저의 이전 기록 내려받기</button></div></details>`+
+    frame(toolbar('회원 명단·레벨','direct','회원 간편 등록')+`<p class="small muted">이름·트랙·레벨·점수·최근 승급일은 공개됩니다. 내부 메모와 Google 계정은 방문자에게 공개하지 않습니다.</p><p>신규 회원은 간편 등록을 이용하세요. 기존 레벨과 근거를 입력하려면 회원 직접 등록을 선택하세요.</p><div class="actions"><button data-action="member">회원 직접 등록</button><a href="?section=accounts">Google 계정 연결 및 승인 →</a></div><details><summary>일괄 등록·이전 기록</summary><div class="actions"><button data-action="import-members">명단 일괄 등록</button><button data-action="legacy-backup">이 브라우저의 이전 기록 내려받기</button></div></details>`+
       table(['이름','운영/개발·레벨','근거','계정 연결','활동','관리'],members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.track)}<br>${esc(levelLabel(m.track,m.level))}</td><td style="min-width:180px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.note||'—')}</td><td>${m.user_id?'연결됨':'미연결'}</td><td>${m.active?'활동 중':'비활동'}</td><td><div class="actions">${editButton('member',m.id)}${editButton('history',m.id,'변경 이력')}</div></td></tr>`)));
   } else if(section==='accounts') {
     [members,accounts]=await Promise.all([result(client.from('club_members').select('*').order('name')),rpc('cm_accounts',{})]);
-    frame(await queue(accounts)+`<h2>계정 및 권한 관리</h2><p>신규 회원은 위 신청서에서 심사하세요. 기존 회원의 명단 연결과 운영진 지정은 아래에서 관리합니다.</p>`+table(['계정','이름','현재 권한','관리'],accounts.map(a=>`<tr><td>${esc(a.email)}</td><td>${esc(a.display_name)}</td><td>${esc({pending:'승인 대기',member:'동아리원',admin:'운영진'}[a.role])}</td><td>${a.id===account.user.id?'내 운영진 계정':editButton('account',a.id,'승인·권한 변경')}</td></tr>`)));
+    frame('<div class="actions"><a class="primary" href="?section=members&amp;add=direct">회원 간편 등록</a> Google 로그인 없이 명단에 추가</div>'+await queue(accounts)+`<h2>계정 및 권한 관리</h2><p>신규 회원은 위 신청서에서 심사하세요. 기존 회원의 명단 연결과 운영진 지정은 아래에서 관리합니다.</p>`+table(['계정','이름','현재 권한','관리'],accounts.map(a=>`<tr><td>${esc(a.email)}</td><td>${esc(a.display_name)}</td><td>${esc({pending:'승인 대기',member:'동아리원',admin:'운영진'}[a.role])}</td><td>${a.id===account.user.id?'내 운영진 계정':editButton('account',a.id,'승인·권한 변경')}</td></tr>`)));
   } else if(section==='gallery') {
     albums=await result(client.from('albums').select('*').order('event_date',{ascending:false}));
     const album=albums.find(a=>a.id===params.get('album'));
@@ -107,6 +108,7 @@ view.addEventListener('click',event=>{
   const {action,id}=button.dataset;
   if(action==='project')return projectForm(id,saved);
   if(action==='person')return personForm(id);
+  if(action==='direct')return directMember(saved);
   if(action==='member')return memberForm(id);
   if(action==='application')return review(id,accounts,members,saved);
   if(action==='account')return accountForm(id);
@@ -168,7 +170,7 @@ view.addEventListener('click',event=>{
     });
   }
 });
-try {account=await auth();nav('manage',account);if(!account.admin){view.innerHTML=empty('운영진 계정으로 로그인해 주세요.')+'<p><a class="primary" href="./admin.html">로그인·권한 확인</a></p>';message('');}else{await load();message('');}}
+try {account=await auth();nav('manage',account);if(!account.admin){view.innerHTML=empty('운영진 계정으로 로그인해 주세요.')+'<p><a class="primary" href="./admin.html">로그인·권한 확인</a></p>';message('');}else{await load();message('');if(section==='members'&&params.get('add')==='direct'){history.replaceState(null,'','?section=members');directMember(saved);}}}
 catch(e){nav('manage',account);message(errorText(e),true);}
 
 async function requireVideoSchema(){const {error}=await client.from('album_photos').select('media_kind').limit(0);if(error){if(['42703','PGRST204'].includes(error.code))fail('동영상 기능의 서버 설정이 필요합니다. Supabase에서 004-gallery-video.sql을 실행한 뒤 다시 시도해 주세요.');throw error;}}
