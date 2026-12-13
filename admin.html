@@ -4,21 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>홈페이지 관리 · SJ-ARC</title>
-  <link rel="stylesheet" href="./admin.css">
-  <script type="module" src="./admin.js"></script>
+  <title>내 계정과 가입 신청 · SJ-ARC</title>
+  <link rel="stylesheet" href="./admin.css?v=1213a">
+  <script type="module" src="./admin.js?v=1213a"></script>
 </head>
 <body>
   <header class="header"><a class="brand" href="./SJ-ARC-Home.dc.html"><img src="./assets/sjarc-flight-mark.svg" alt="">SJ-ARC</a><a href="./SJ-ARC-Home.dc.html">홈페이지로 돌아가기 →</a></header>
   <main>
     <p class="eyebrow">SJ-ARC · ADMIN</p>
-    <h1>홈페이지 관리</h1>
+    <h1>내 계정과 가입 신청</h1>
     <p class="intro">Google 계정으로 로그인하고 동아리 활동과 홈페이지를 관리합니다.</p>
     <div id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있습니다.</div>
 
     <section id="signed-out" class="panel" hidden>
       <h2>Google 로그인</h2>
-      <p>회원 명단에 연결할 Google 계정을 사용해 주세요. 첫 로그인 후 운영진의 회원 승인이 필요합니다.</p>
+      <p>회원 명단에 연결할 Google 계정을 사용해 주세요. 로그인 후 가입 신청서를 작성해 주세요.</p>
       <button id="login" type="button" class="primary">Google 계정으로 로그인</button>
     </section>
 
@@ -29,14 +29,14 @@
 
     <section id="pending" class="panel" hidden>
       <h2 id="member-heading">회원 승인을 기다리고 있습니다</h2>
-      <p id="member-description">운영진에게 회원 명단과 이 Google 계정의 연결·승인을 요청해 주세요.</p>
+      <p id="member-description">신청서를 확인하고 있습니다.</p><div id="application"></div>
       <div class="actions"><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a><a href="./SJ-ARC-Levels.dc.html">레벨 현황 →</a></div>
     </section>
 
     <section id="management" class="panel" hidden>
       <h2>홈페이지 콘텐츠</h2>
       <p>운영진 소개, 회원 명단, 갤러리, 게시글과 승급 심사를 관리합니다.</p>
-      <div class="actions"><a class="primary" href="./edit-home.html">홈페이지 문구 편집 →</a><a href="./manage.html">콘텐츠 관리 열기 →</a><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a></div>
+      <div class="actions"><a class="primary" href="./edit-home.html">홈페이지 문구 편집 →</a><a href="./manage.html">콘텐츠 관리 열기 →</a><a href="./manage.html?section=accounts">가입 신청 심사 →</a><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a></div>
     </section>
 
     <section id="editor" class="panel" hidden>

@@ -1,3 +1,4 @@
+import {queue,review} from './review-applications.js';
 import {mediaView} from './gallery-view.js?v=20261213';
 import {youtubeId} from './gallery-media.js';
 import {prepareVideo} from './video-upload.js';
@@ -23,7 +24,7 @@ async function load() {
       table(['이름','운영/개발·레벨','근거','계정 연결','활동','관리'],members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.track)}<br>${esc(levelLabel(m.track,m.level))}</td><td style="min-width:180px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.note||'—')}</td><td>${m.user_id?'연결됨':'미연결'}</td><td>${m.active?'활동 중':'비활동'}</td><td><div class="actions">${editButton('member',m.id)}${editButton('history',m.id,'변경 이력')}</div></td></tr>`)));
   } else if(section==='accounts') {
     [members,accounts]=await Promise.all([result(client.from('club_members').select('*').order('name')),rpc('cm_accounts',{})]);
-    frame(`<h2>Google 로그인 계정 승인</h2><p>회원이 한 번 로그인하면 여기에 표시됩니다. 명단과 연결한 뒤 동아리원으로 승인하세요.</p>`+table(['계정','이름','현재 권한','관리'],accounts.map(a=>`<tr><td>${esc(a.email)}</td><td>${esc(a.display_name)}</td><td>${esc({pending:'승인 대기',member:'동아리원',admin:'운영진'}[a.role])}</td><td>${a.id===account.user.id?'내 운영진 계정':editButton('account',a.id,'승인·권한 변경')}</td></tr>`)));
+    frame(await queue(accounts)+`<h2>계정 및 권한 관리</h2><p>신규 회원은 위 신청서에서 심사하세요. 기존 회원의 명단 연결과 운영진 지정은 아래에서 관리합니다.</p>`+table(['계정','이름','현재 권한','관리'],accounts.map(a=>`<tr><td>${esc(a.email)}</td><td>${esc(a.display_name)}</td><td>${esc({pending:'승인 대기',member:'동아리원',admin:'운영진'}[a.role])}</td><td>${a.id===account.user.id?'내 운영진 계정':editButton('account',a.id,'승인·권한 변경')}</td></tr>`)));
   } else if(section==='gallery') {
     albums=await result(client.from('albums').select('*').order('event_date',{ascending:false}));
     const album=albums.find(a=>a.id===params.get('album'));
@@ -107,6 +108,7 @@ view.addEventListener('click',event=>{
   if(action==='project')return projectForm(id,saved);
   if(action==='person')return personForm(id);
   if(action==='member')return memberForm(id);
+  if(action==='application')return review(id,accounts,members,saved);
   if(action==='account')return accountForm(id);
   if(action==='album')return albumForm(id);
   if(action==='photo') {

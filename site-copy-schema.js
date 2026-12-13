@@ -349,7 +349,7 @@ export const copyFields = [
     "group": "가입·모임 안내",
     "type": "text",
     "max": 500,
-    "default": "세종사이버대학교 재학생·휴학생·졸업생이라면 함께할 수 있습니다.\n가입은 이메일로 문의해 주세요."
+    "default": "세종사이버대학교 재학생·휴학생·졸업생이라면 함께할 수 있습니다.\n가입 신청 버튼을 누르고 Google 계정으로 로그인해 주세요."
   },
   {
     "key": "join.meeting",
@@ -485,7 +485,7 @@ export const copyFields = [
     "group": "가입 FAQ",
     "type": "text",
     "max": 800,
-    "default": "chungh@sjcu.ac.kr로 가입을 문의해 주세요. 이메일로 가입 절차를 안내해 드립니다."
+    "default": "가입 신청을 누르고 Google 계정으로 로그인한 후 신청서를 제출하세요. 운영진이 신청 내용과 회비 납부를 확인하면 회원 명단에 등록됩니다. 내 계정에서 승인 결과를 확인하세요."
   },
   {
     "key": "faq.meeting.question",

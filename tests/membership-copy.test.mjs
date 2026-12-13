@@ -17,7 +17,7 @@ test('007 opens membership copy to on-leave and graduated students, keeps other 
   await db.exec(migration);await db.exec(migration);
   const row=(await db.query('select content,revision from public.site_copy where id=1')).rows[0];
   assert.equal(row.content['faq.who.answer'],defaultCopy['faq.who.answer']);
-  assert.equal(row.content['join.description'],defaultCopy['join.description']);
+  assert.equal(row.content['join.description'],'세종사이버대학교 재학생·휴학생·졸업생이라면 함께할 수 있습니다.\n가입은 이메일로 문의해 주세요.');
   assert.match(row.content['faq.who.answer'],/재학생·휴학생·졸업생/);
   assert.equal(row.content['intro.meet.title'],'운영진이 바꾼 제목');
   assert.equal(Number(row.revision),Number(before)+1);
