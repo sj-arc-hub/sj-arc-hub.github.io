@@ -36,7 +36,10 @@
 .cinema h2{font-size:clamp(38px,5.3vw,96px);margin:28px 0}
 .cinema h2 span{color:#439469}
 .cinema p{font-size:clamp(18px,1.5vw,23px);line-height:1.85;opacity:.83;max-width:580px}
-.cinema article p{margin:auto}
+.cinema #story p{margin:auto;max-width:33em;line-height:1.7}
+.cinema #story [data-copy]{display:block;text-wrap:balance}
+.cinema #story h2{font-size:clamp(40px,5.3vw,84px)}
+@media(max-width:600px){.cinema #story h2{font-size:8.8vw}}
 .cinema .spread{position:relative;isolation:isolate;height:84svh;min-height:440px;color:white}
 .cinema .spread img{object-position:center 38%}
 .cinema figcaption{position:absolute;bottom:6%;left:var(--g);text-shadow:0 2px 8px #000;font-weight:700}

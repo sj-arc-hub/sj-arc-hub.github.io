@@ -1,4 +1,4 @@
-import {copyFields} from './site-copy-schema.js?v=20261215b';
+import {copyFields} from './site-copy-schema.js?v=20261215c';
 export {copyFields};
 const definitions=new Map(copyFields.map(field=>[field.key,field]));
 export const defaultCopy=Object.freeze(Object.fromEntries(copyFields.map(field=>[field.key,field.default])));
