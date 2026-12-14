@@ -1,0 +1,55 @@
+:root{--ink:#112e29;--leaf:#d2ff69;--paper:#f8f8f2;--gutter:max(5vw,calc((100% - 1360px)/2));--rule:#ced9d1}
+#nav,.arc-foot{font:600 16px/1.5 "Pretendard Variable",Pretendard,system-ui,sans-serif;letter-spacing:-.025em;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+#nav{position:relative;z-index:10;margin:auto;width:calc(100% - 2 * var(--gutter));height:90px;gap:clamp(15px,2vw,38px);border-bottom:1px solid var(--rule)}
+.cinema #nav{position:absolute;left:0;right:0;color:white;border-color:#fff6}
+#nav a,.arc-foot a{color:inherit;text-decoration:none;font-weight:650;opacity:1}
+#nav .arc-brand,.arc-foot .arc-brand{display:inline-flex;align-items:center;gap:8px;font:bold 26px Arial;letter-spacing:-1px;white-space:nowrap}
+#nav .arc-brand img,.arc-brand img{width:40px;height:40px}
+.cinema #nav .arc-brand img{filter:brightness(0) invert(1)}
+#arc-links{display:flex;align-items:center;gap:clamp(14px,1.9vw,38px);margin:0 0 0 auto;white-space:nowrap}
+#nav details{position:relative;margin:0}
+#nav summary,#arc-links>a,#nav .arc-join{display:flex;align-items:center;min-height:46px;cursor:pointer;color:inherit;list-style:none}
+#nav summary::-webkit-details-marker{display:none}
+#nav summary:after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin:-3px 2px 0 9px}
+#nav details[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#nav summary:hover,#nav .current,#arc-links>a:hover,#arc-links>a[aria-current]{box-shadow:inset 0 -3px #389160}
+.cinema #nav summary:hover,.cinema #arc-links>a:hover{box-shadow:inset 0 -3px var(--leaf)}
+#nav details div{position:absolute;left:-20px;top:calc(100% + 7px);width:190px;padding:10px;background:var(--ink);color:white;box-shadow:0 12px 40px #00100c26;border-radius:14px}
+#nav details div a{display:block;padding:11px 14px;border-radius:8px}
+#nav details div a:hover,#nav details div a[aria-current]{color:var(--leaf);background:#ffffff10}
+#nav .arc-join{background:var(--leaf);color:var(--ink);padding:0 21px;border-radius:40px;white-space:nowrap;font-weight:750}
+#nav .arc-join:hover{background:#bbee49}
+#nav .arc-toggle,#nav .arc-mail{display:none}
+#nav :focus-visible{outline:3px solid #61be80;outline-offset:2px}
+.arc-foot{border-top:1px solid var(--rule);background:white;text-align:left;gap:32px;flex-wrap:wrap;padding:48px var(--gutter);font-size:15px}
+.arc-foot>div{display:grid;justify-items:start;gap:18px}
+.arc-foot>div+div{justify-items:end}
+.arc-foot span{font-weight:450;line-height:1.7;color:#51675f;white-space:pre-line}
+.arc-foot .arc-univ{height:32px;width:auto;max-width:100%;object-fit:contain}
+.arc-social{display:flex;gap:20px;flex-wrap:wrap}
+.arc-social a:hover{text-decoration:underline}
+@media(max-width:1160px){
+ #nav{height:78px;gap:14px}
+ #nav .arc-join{margin-left:auto}
+ #nav .arc-toggle{order:3;display:grid;place-items:center;color:inherit;background:none;border:none;width:44px;min-height:44px;padding:0;cursor:pointer}
+ .arc-toggle span,.arc-toggle span:after,.arc-toggle span:before{display:block;width:24px;height:2px;background:currentColor}
+ .arc-toggle span:after,.arc-toggle span:before{content:"";transform:translateY(-7px)}
+ .arc-toggle span:after{transform:translateY(5px)}
+ .arc-toggle[aria-expanded=true] span{background:transparent}
+ .arc-toggle[aria-expanded=true] span:before{transform:rotate(45deg)}
+ .arc-toggle[aria-expanded=true] span:after{transform:translateY(-2px) rotate(-45deg)}
+ #nav #arc-links{display:none;position:absolute;top:100%;right:0;width:min(100%,400px);padding:15px 24px 23px;max-height:calc(100svh - 95px);overflow:auto;color:white;background:var(--ink);border-radius:0 0 16px 16px;box-shadow:0 16px 36px #001c1433}
+ #nav .arc-toggle[aria-expanded=true]+#arc-links,#nav .arc-mail{display:block}
+ #nav details div{position:static;width:100%;box-shadow:none;background:#ffffff0a;padding:5px}
+ #nav summary,#nav #arc-links>a{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff26;min-height:50px}
+ #nav summary.current,#nav #arc-links>a[aria-current]{color:var(--leaf);box-shadow:none}
+}
+@media(max-width:720px){
+ :root{--gutter:5.5vw}
+ #nav{gap:6px;height:74px}
+ #nav .arc-brand{font-size:21px;gap:4px}
+ #nav .arc-brand img{width:31px;height:31px}
+ #nav .arc-join{min-height:40px;padding:0 14px;font-size:14px}
+ .arc-foot>div+div{justify-items:start}
+ .arc-social{gap:15px}
+}

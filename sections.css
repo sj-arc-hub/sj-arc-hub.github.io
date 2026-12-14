@@ -1,0 +1,170 @@
+:root{background:var(--paper);color:var(--ink);--brand:#18513d;--muted:#52675f}
+body{letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+main:not(.copy-editor){max-width:none;padding:clamp(46px,5vw,82px) var(--gutter) clamp(70px,8vw,128px);min-height:65vh}
+main:not(.copy-editor) h1{font-size:clamp(36px,4.8vw,78px);line-height:1.12;letter-spacing:-.071em;font-weight:850;margin:0}
+.heading{gap:22px;margin-bottom:clamp(30px,3.5vw,58px);align-items:end}
+.heading>div{flex:1;min-width:min(100%,315px)}
+.heading p,.account-intro .intro{font-size:clamp(17px,1.45vw,21px);line-height:1.65;margin:16px 0 0;color:var(--muted)}
+body[data-page=team]{--label:'CLUB TEAM'}
+body[data-page=gallery]{--label:'FIELD NOTES'}
+body[data-page=levels]{--label:'MEMBER LEVELS'}
+body[data-page=projects]{--label:'PROJECTS'}
+body[data-page=board]{--label:'COMMUNITY'}
+body[data-page=manage]{--label:'MANAGEMENT'}
+#view>.heading h1:before,.account-intro .eyebrow{content:var(--label);display:block;font:700 14px/20px ui-monospace,monospace;color:#216048;letter-spacing:.09em;padding-left:45px;background:linear-gradient(#439469,#439469) left center/32px 3px no-repeat;margin:0 0 22px}
+h2,.card h2{letter-spacing:-.045em;line-height:1.3}
+main .primary,main a.primary,main button.primary,dialog button.primary,.toolbar button{background:var(--ink);color:white;border:0;border-radius:40px;padding:13px 23px;font-weight:680;font-size:16px;text-decoration:none;line-height:1.4}
+main a.primary:hover,main button.primary:hover,.toolbar button:hover{background:#275f50}
+.tabs a,.categories a{background:none;padding:11px 17px;border-radius:30px;border:1px solid #bfcec5;font-size:16px;color:var(--ink);font-weight:600}
+.tabs a[aria-current],.categories a[aria-current]{background:var(--leaf);border-color:var(--leaf);color:var(--ink)}
+.categories,.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 32px}
+.categories a:hover,.tabs a:hover{text-decoration:none;border-color:var(--ink)}
+.tag,.badge{border:none;border-radius:50px;background:#e3efdf;color:#1c553c;font-size:14px;font-weight:650;padding:6px 12px}
+.empty{border:0;padding:50px 14px;background:#ecf0e8}
+.toolbar{gap:16px;margin:30px 0}
+.toolbar label{font-size:16px}
+.toolbar :is(input,select){font-size:16px;min-height:50px;border-color:#c0cec6;border-radius:12px}
+.toolbar button{min-width:106px;min-height:50px}
+main .panel{border-color:var(--rule);padding:clamp(22px,3vw,46px)}
+main .panel h2{font-size:clamp(23px,2.3vw,36px)}
+[data-page=manage] main h1{font-size:clamp(32px,3vw,52px)}
+/* People */
+[data-page=team] #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 5vw}
+[data-page=team] .heading{grid-column:1/-1}
+[data-page=team] #view:after{content:"";grid-column:1;grid-row:2;background:url('./assets/films/p15.jpg') 50% 42%/cover;border-radius:20px;min-height:380px;max-height:680px}
+.people{grid-column:2;grid-row:2}
+.people section{border-top:1px solid var(--rule);padding:24px 0}
+.people section:first-child{border-color:var(--ink)}
+.section-label{margin:0 0 16px;letter-spacing:.04em;font:650 15px/1.5 'Pretendard Variable',sans-serif;color:#356655}
+.person-card{gap:20px;background:none;padding:0;border:0;border-radius:0}
+.initial,.person-card .person-photo{width:84px;height:84px;border-radius:50%;flex:none}
+.initial{display:grid;place-items:center;font-size:31px;font-weight:750;background:var(--ink);color:var(--leaf)}
+.people section:nth-child(2) .initial{background:var(--leaf);color:var(--ink)}
+.people section:nth-child(3) .initial{background:#dce9df;color:var(--ink)}
+.person-card h2{display:inline-block;font-size:30px;margin:0;vertical-align:middle}
+.person-card .tag{float:right;margin:2px 0 4px 12px}
+.person-card .actions a{font-size:16px;font-weight:650;border-bottom:1px solid;text-decoration:none}
+.person-card .actions a:after{content:' ↗'}
+/* Albums */
+.albums,.album-detail{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 2.4vw}
+.albums .card,.album-detail .card{background:none;border:0;border-radius:0}
+.albums a{display:block;text-decoration:none;color:var(--ink)}
+.albums :is(.album-cover,.video-cover,.no-photo){aspect-ratio:1.65;border-radius:18px;overflow:hidden}
+.albums .card-body{padding:20px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.albums .card h2{order:2;font-size:clamp(23px,2.2vw,36px);margin:0;width:100%}
+.albums .card p{order:3;margin:0;font-size:17px}
+.albums .card .small{order:1;font-size:15px;font-variant-numeric:tabular-nums}
+.albums a:hover h2{color:#267452}
+.albums a:hover .album-cover{filter:brightness(.93)}
+.album-detail{align-items:start}
+.album-detail .gallery-photo,.album-detail .video-shell{border-radius:15px}
+.album-detail .photo-caption{padding:0;font-size:16px}
+.album-detail .photo-caption:empty{display:none}
+[data-page=gallery] #view>a{display:inline-block;margin-bottom:28px}
+/* Portfolio */
+.project-grid{display:flex;flex-direction:column;gap:50px}
+.project-grid .card,.project-empty{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;background:var(--ink);border:none;color:white;border-radius:22px;overflow:hidden}
+.project-grid .card-body,.project-empty p{grid-row:1/3;grid-column:2;padding:clamp(24px,3vw,52px)}
+.project-grid .card-body h2{font-size:clamp(25px,2.6vw,44px)}
+.project-grid p,.project-empty p{color:#dbebe3;font-size:18px;line-height:1.8}
+.project-grid a{color:var(--leaf);font-weight:680}
+.project-grid .card-body>a{display:inline-block;margin-top:20px}
+.project-grid .video-link{grid-column:1;font-size:15px}
+.project-empty a{position:relative;display:block}
+.project-empty a img{width:100%;display:block;aspect-ratio:2;object-fit:cover}
+.project-empty span{position:absolute;bottom:9%;left:6%;padding:12px 20px;border-radius:36px;background:var(--leaf);font-weight:700;color:var(--ink)}
+.project-empty p{max-width:32em;font-size:clamp(19px,1.8vw,28px);line-height:1.6}
+[data-page=projects] .flight-lab{background:#e6eee4;color:var(--ink)}
+.lab-inner :is(h2,p,.lab-more){color:var(--ink)}
+/* Levels */
+.tracks{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;background:var(--ink);padding:32px;border-radius:18px;color:white}
+.tracks strong{font-size:22px}
+.steps{display:flex;gap:6px;max-width:220px;margin-top:8px}
+.steps span{flex:1;border-top:5px solid #dee7df}
+.steps .filled{border-color:#25825a}
+.tracks .steps{max-width:none;margin-top:16px}
+.tracks .steps span{border-color:var(--leaf);padding-top:11px;font-size:15px}
+[data-page=levels] table{font-size:16px}
+[data-page=levels] td{vertical-align:middle}
+[data-page=levels] td:first-child{font-weight:720}
+[data-page=levels] tbody tr:hover{background:#f1f6ec}
+[data-page=levels] .panel a{margin-top:10px}
+/* Community */
+[data-page=board] .toolbar{padding:25px 0;border-block:1px solid var(--rule)}
+[data-page=board] .toolbar label:first-of-type{flex:.38}
+.post-list{border:0;border-top:2px solid var(--ink);border-radius:0}
+.post-row{display:flex;gap:12px;padding:25px 12px;align-items:center;background:none}
+.post-row h2{margin:0;flex:1;min-width:0;font-size:21px;font-weight:680}
+.post-row .tag{min-width:72px;text-align:center;margin:0}
+.post-row .pin{background:var(--leaf)}
+.post-row .muted{font-size:15px}
+.article{padding:clamp(22px,4vw,60px);background:white;border-radius:18px}
+main .article h1{font-size:clamp(28px,3.5vw,48px)}
+.article .body-text{font-size:18px}
+/* Account */
+[data-page=account] main{max-width:1620px}
+#signed-out{display:grid;grid-template-columns:1.1fr 1fr;align-items:stretch;overflow:hidden;border:0;padding:0;background:var(--ink);color:white}
+#signed-out:before{content:'';background:url('./assets/films/p4.jpg') center/cover;min-height:330px}
+#signed-out>div{padding:clamp(30px,4vw,68px)}
+#signed-out p{font-size:17px;color:#ecf4ef;line-height:1.8}
+#signed-out a{color:var(--leaf)}
+#signed-out button{margin-top:18px;background:var(--leaf);color:var(--ink)}
+#account{background:var(--ink);padding:24px 30px;color:white;border-radius:18px}
+#account>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:19px}
+#account .badge{background:var(--leaf);margin:0}
+#management .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));margin-top:26px}
+#management .actions a{background:#edf3ea;color:var(--ink);padding:18px 22px;border-radius:12px;font-size:17px;font-weight:650}
+#management .actions a:hover{background:var(--leaf);text-decoration:none}
+#pending .actions a{font-size:17px;font-weight:650}
+.application fieldset{min-width:0}
+#status:not(.error){border:none;background:#e7f0e2}
+@media(max-width:980px){
+ .tracks{grid-template-columns:1fr;gap:26px}
+ [data-page=team] #view{display:block}
+ [data-page=team] #view:after{display:block;min-height:0;aspect-ratio:1.65}
+ #signed-out,.project-grid .card,.project-empty{grid-template-columns:minmax(0,1fr)}
+ .project-grid .card-body,.project-empty p{grid-area:auto;margin:0}
+ #signed-out:before{min-height:0;aspect-ratio:2.2}
+}
+@media(max-width:720px){
+ .albums,.album-detail{grid-template-columns:minmax(0,1fr);gap:32px}
+ .tabs a,.categories a{font-size:15px;padding:10px 13px}
+ .tabs,.categories{gap:7px;margin-bottom:24px}
+ .post-row{flex-wrap:wrap;padding:22px 2px;gap:12px 8px}
+ .post-row h2{flex-basis:100%;order:4;font-size:19px}
+ .post-row .muted{margin-left:auto}
+ .toolbar label{flex-basis:100%}
+ .toolbar{gap:12px}
+ .tracks{padding:21px}
+ .tracks .steps span{font-size:14px;line-height:1.5}
+ [data-page=levels] :is(table,tbody){display:block}
+ [data-page=levels] thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ [data-page=levels] tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:20px;border-bottom:1px solid var(--rule)}
+ [data-page=levels] td{display:block;padding:0;border:none;min-width:0}
+ [data-page=levels] td:nth-child(3){grid-column:1/-1}
+ [data-page=levels] td:nth-child(2n){text-align:right}
+ [data-page=levels] td:nth-child(4){text-align:left}
+ [data-page=levels] td:nth-child(5){text-align:right}
+ [data-page=levels] td:nth-child(4):before{content:"누적 점수 ";color:#53695d}
+ [data-page=levels] td:nth-child(5):before{content:"최근 승급 ";color:#53695d}
+ [data-page=levels] td:nth-child(n+4){font-size:14px}
+ .initial,.person-card .person-photo{width:60px;height:60px;font-size:25px}
+ .person-card{gap:14px}
+ .person-card h2{font-size:25px}
+ #signed-out>div,#account{padding:24px}
+ #account button{font-size:15px;padding:10px}
+ .application{margin-inline:0}
+}
+
+@media(max-width:720px){
+ .tracks .steps b{display:block}
+ [data-page=board] .toolbar label:first-of-type{flex-basis:100%}
+ .toolbar label:last-of-type{flex:1;min-width:130px}
+ .toolbar button{min-width:80px;padding-inline:16px}
+ [data-page=levels] .toolbar label:first-child{flex-basis:100%}
+ .person-card .tag{margin-left:5px}
+}
+@media(max-width:400px){
+ .tracks{padding:17px}
+ .tracks .steps span{font-size:13px}
+}

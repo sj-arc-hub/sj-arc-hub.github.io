@@ -13,7 +13,15 @@ test('eight complete clips, four hero positions and the original university foot
  }
  const html=await readFile(new URL('../SJ-ARC-Home.dc.html',import.meta.url),'utf8');
  assert.match(html,/<footer[^]*assets\/univ-logo.jpg" alt="세종사이버대학교"/);
- for(const name of ['Team','Levels','Gallery','Projects','Board'])assert.ok(html.includes('SJ-ARC-'+name+'.dc.html'));
+});
+test("all pages share navigation and footer, including both management pages",async()=>{
+ for(const file of ["Team","Home","Gallery","Projects","Board","Levels"].map(name=>"SJ-ARC-"+name+".dc.html").concat(["admin.html","manage.html","edit-home.html"])){
+  const html=await readFile(new URL("../"+file,import.meta.url),"utf8");
+  assert.match(html,/id="nav"/);assert.match(html,/site-shell\.css/);assert.match(html,/site-shell\.js/);assert.match(html,/<footer/);
+ }
+ const shell=await readFile(new URL('../site-shell.js',import.meta.url),'utf8');
+ assert.match(shell,/univ-logo\.jpg/);
+ for(const name of ['Team','Levels','Gallery','Projects','Board'])assert.ok(shell.includes('SJ-ARC-'+name+'.dc.html'));
 });
 test('replacing and restoring a hero clip also updates its full playback entry',()=>{
  const row={sort_order:7,active:true,media_kind:'video',path:'new.mp4',poster_path:'new.webp',caption:'새 활동|비행|00:22'};

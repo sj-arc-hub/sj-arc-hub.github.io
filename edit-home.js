@@ -1,3 +1,4 @@
+import {nav} from './site-shell.js?v=1215';
 import {copyFields,normalizeCopy,createCopyApi,copyError} from './site-copy.js?v=20261214';
 const el=id=>document.getElementById(id);
 let api,client,site,saved,dirty=false,busy=false,accountId=null,authVersion=0;
@@ -31,6 +32,7 @@ async function reload(){
 }
 async function authorize(){
   const version=++authVersion;
+  nav();
   el('editor-workspace').hidden=true;el('editor-locked').hidden=true;saved=null;dirty=false;busy=false;updateControls();
   try{
     const {data:{session},error}=await client.auth.getSession();if(error)throw error;
@@ -38,6 +40,7 @@ async function authorize(){
     if(version!==authVersion)return;
     accountId=session?.user.id||null;
     if(profile?.role!=='admin'){el('editor-locked').hidden=false;setStatus('운영진 계정에서 홈페이지 문구를 편집할 수 있습니다.');return;}
+    nav('edit',{admin:true});
     el('editor-workspace').hidden=false;
     if(!el('copy-preview').getAttribute('src'))el('copy-preview').src='./SJ-ARC-Home.dc.html?copy-preview=1';
     await reload();

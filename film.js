@@ -1,8 +1,5 @@
 import {library,heroOrder as order,displayOrder,readFilms} from './film-library.js';
 const $=s=>document.querySelector(s),reel=$('#reel'),pause=$('#pause'),dialog=$('.cinema dialog'),player=dialog.querySelector('video'),sim=$('.screen video');
-const menu=$('.menu');
-document.addEventListener('click',e=>{if(!menu.querySelector('summary').contains(e.target))menu.open=false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.querySelector('summary').focus()}});
 const heading=$('.title h1');
 function accent(){
  if(heading.textContent.endsWith('.')&&!heading.querySelector('span')){

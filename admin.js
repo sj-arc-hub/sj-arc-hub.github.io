@@ -1,3 +1,4 @@
+import {nav} from './site-shell.js?v=1215';
 import {application} from './application.js';
 import { readableError } from './site-api.js';
 import { preparePhoto } from './image-upload.js';
@@ -47,6 +48,7 @@ function showSaved() {
 async function refreshAccount() {
   if (busy) return;
   const version = ++accountVersion;
+  nav();
   el('editor').hidden = true;
   el('management').hidden = true;
   el('pending').hidden = true;
@@ -79,6 +81,7 @@ async function refreshAccount() {
       status(profile.role==='pending'?'가입 신청과 심사 결과를 아래에서 확인하세요.':'로그인했습니다. 아래에서 게시판과 레벨 현황을 열 수 있습니다.');
       return;
     }
+    nav('account',{admin:true});
     el('management').hidden = false;
     const current = await site.settings();
     if (version !== accountVersion) return;
@@ -86,6 +89,7 @@ async function refreshAccount() {
     showSaved();
     saveStatus('');
     el('editor').hidden = false;
+    if(location.hash==='#editor')el('editor').scrollIntoView();
     status('운영진 권한이 확인됐습니다. 대표 사진을 변경할 수 있습니다.');
   } catch (error) {
     if (version !== accountVersion) return;

@@ -1,3 +1,4 @@
+import {nav} from './site-shell.js?v=1215';
 import {filmManagement,filmForm} from './manage-films.js';
 import {albumId as filmAlbum} from './film-library.js';
 import {directMember} from './direct-member.js';
@@ -6,7 +7,7 @@ import {mediaView} from './gallery-view.js?v=20261213';
 import {youtubeId} from './gallery-media.js';
 import {prepareVideo} from './video-upload.js';
 import {projectManagement,projectForm} from './manage-projects.js';
-import {client,esc,result,rpc,auth,nav,message,errorText,photoUrl,options,field,area,select,check,empty,albumCategories,statuses,levelLabel,task,modal,uploadPhoto,saveRecord,today,fail} from './community-core.js?v=20261213';
+import {client,esc,result,rpc,auth,message,errorText,photoUrl,options,field,area,select,check,empty,albumCategories,statuses,levelLabel,task,modal,uploadPhoto,saveRecord,today,fail} from './community-core.js?v=20261213';
 const view=document.getElementById('view'),params=new URLSearchParams(location.search),section=params.get('section')||'team';
 let account={},people=[],members=[],accounts=[],albums=[],photos=[],requests=[],posts=[];
 const tabs=[['team','운영진 소개'],['members','명단·레벨'],['accounts','회원 승인'],['gallery','갤러리'],['films','홈 영상'],['projects','프로젝트 결과물'],['reviews','승급 심사'],['posts','게시글 관리']];

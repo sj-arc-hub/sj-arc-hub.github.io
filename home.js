@@ -1,8 +1,12 @@
+import {nav} from './site-shell.js?v=1215';
 import {applyCopy,createCopyApi} from './site-copy.js?v=20261214';
 import('./home-community.js?v=20261214').catch(()=>{});
 const isPreview=new URLSearchParams(location.search).get('copy-preview')==='1'&&window.parent!==window;
 if(!isPreview)try{
-  const {client}=await import('./supabase-client.js');
+  const {client,site}=await import('./supabase-client.js');
+  client.auth.getSession().then(async({data:{session}})=>{
+    if(session)nav('home',{admin:(await site.profile(session.user.id)).role==='admin'});
+  }).catch(()=>{});
   const saved=await createCopyApi(client).read();applyCopy(document,saved.content);
 }catch{
   // The complete static homepage remains readable during an outage or before migration.
