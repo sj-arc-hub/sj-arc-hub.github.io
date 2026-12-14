@@ -5,15 +5,15 @@ export const copyFields = [
     "group": "첫 화면",
     "type": "text",
     "max": 100,
-    "default": "세종사이버대학교 드론 동아리"
+    "default": "세종사이버대학교 드론 제작·운영 동아리"
   },
   {
     "key": "hero.title",
-    "label": "메인 제목 (줄바꿈 가능)",
+    "label": "한글 슬로건 (줄바꿈 가능)",
     "group": "첫 화면",
     "type": "text",
     "max": 100,
-    "default": "우리 손으로,\n하늘까지."
+    "default": "드론 제작부터 자율비행까지."
   },
   {
     "key": "hero.description",

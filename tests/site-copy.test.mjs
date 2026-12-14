@@ -31,7 +31,7 @@ test('homepage exposes every registered editable field and keeps static defaults
   const html=await readFile(new URL('../SJ-ARC-Home.dc.html',import.meta.url),'utf8');
   const ids=[...html.matchAll(/data-copy(?:-link)?="([^"]+)"/g)].map(m=>m[1]);
   for(const field of copyFields)assert.ok(ids.includes(field.key),field.key);
-  assert.ok(html.includes('우리 손으로,'));assert.ok(!html.includes('cdn.tailwindcss.com'));assert.ok(!html.includes('vgbujcuwptvheqijyjbe'));
+  assert.ok(html.includes('SJ-ARC <span>Aerial Robot Club</span>'));assert.ok(html.includes(defaultCopy['hero.eyebrow']));assert.ok(html.replace('<span>.</span>','.').includes(defaultCopy['hero.title']));assert.ok(!html.includes('cdn.tailwindcss.com'));assert.ok(!html.includes('vgbujcuwptvheqijyjbe'));
 });
 test('PostgreSQL limits copy publication to admins, detects stale edits, preserves photos and survives reruns',async t=>{
   const db=new PGlite();

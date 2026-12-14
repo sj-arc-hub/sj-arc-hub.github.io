@@ -1,14 +1,13 @@
 import {library,heroOrder as order,displayOrder,readFilms} from './film-library.js';
 const $=s=>document.querySelector(s),reel=$('#reel'),pause=$('#pause'),dialog=$('.cinema dialog'),player=dialog.querySelector('video'),sim=$('.screen video');
-const heading=$('.title h1');
+const slogan=$('.title .slogan');
 function accent(){
- if(heading.textContent.endsWith('.')&&!heading.querySelector('span')){
+ if(slogan.textContent.endsWith('.')&&!slogan.querySelector('span')){
   const dot=document.createElement('span');dot.textContent='.';
-  heading.replaceChildren(heading.textContent.slice(0,-1),dot);
+  slogan.replaceChildren(slogan.textContent.slice(0,-1),dot);
  }
- heading.classList.toggle('long',heading.textContent.length>22);
 }
-new MutationObserver(accent).observe(heading,{childList:true});
+new MutationObserver(accent).observe(slogan,{childList:true});
 accent();
 const editor=location.search.includes('copy-preview');
 if(editor)$('.curriculum').open=true;

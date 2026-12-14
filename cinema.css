@@ -21,8 +21,7 @@
 .cinema .small{font:600 14px monospace;letter-spacing:.09em}
 .cinema .small:before{background:#4b9967}
 .cinema h1,.cinema h2,.cinema h3{letter-spacing:-.075em;line-height:1.13;font-weight:850}
-.cinema h1{font-size:clamp(66px,min(8vw,13vh),150px);margin:22px 0 36px}
-.cinema h1 span,.cinema #join h2 span{color:var(--lime)}
+.cinema .slogan span,.cinema #join h2 span{color:var(--lime)}
 .cinema .read{gap:12px}
 .cinema .read span,.cinema #pause,.cinema .preview i{border-radius:50%;border:1px solid #ffffffaa;display:grid;place-items:center;width:44px;height:44px;font-size:21px}
 .cinema .controls{bottom:36px;gap:28px}
@@ -87,7 +86,6 @@
 .cinema .brand{font-size:22px}
 .cinema .brand img{width:32px}
 .cinema .pill{font-size:16px;padding:10px 16px}
-.cinema h1{font-size:clamp(45px,12vw,86px)}
 .cinema .kicker{font-size:15px}
 .cinema #shots{gap:10px}
 .cinema #shots button{font-size:14px}
@@ -124,7 +122,7 @@
 .cinema .title{max-width:100%}
 .cinema .hero{height:auto;min-height:max(610px,100svh);padding-block:128px}
 .cinema [data-copy],.cinema #list button,.cinema dialog strong,.cinema .screen small{overflow-wrap:anywhere;white-space:pre-line}
-.cinema h1.long{font-size:clamp(32px,5vw,72px)}
+
 .cinema .story-links{display:flex;gap:28px;justify-content:center;margin-top:32px}
 .cinema .story-links a{border-bottom:1px solid;padding:6px 0}
 .cinema .photos{display:grid;gap:15px}
@@ -138,7 +136,7 @@
 @media(max-width:880px){
  .cinema .hero{min-height:max(560px,100svh);padding-block:98px 158px}
  .cinema .full{display:block;position:absolute;right:0;bottom:72px;font-size:15px}
- .cinema .title{margin-top:min(14svh,100px)}
+ .cinema .title{margin-top:clamp(0px,calc(40svh - 246px),80px)}
  .cinema .screen,.cinema .library>*{min-width:0}
  .cinema .library,.cinema .sim,.cinema #join{grid-template-columns:minmax(0,1fr)}
  .cinema .sim video{max-width:87vw}
@@ -151,4 +149,15 @@
  .cinema .controls{gap:8px}
  .cinema #shots{min-width:0}
  .cinema .kicker{letter-spacing:0}
+}
+.cinema .title h1{font-size:clamp(82px,min(10vw,17svh),180px);font-weight:850;line-height:1;letter-spacing:-.025em;margin:clamp(14px,2.5svh,28px) 0 0 -.04em}
+.cinema .title h1 span{display:block;margin:.12em 0 0 .06em;font-size:.44em;font-weight:550;letter-spacing:-.035em;line-height:1.15}
+.cinema .title .slogan{margin:clamp(17px,3.5svh,42px) 0 clamp(22px,4svh,52px);font-size:clamp(22px,2vw,36px);font-weight:650;line-height:1.4;letter-spacing:-.045em;opacity:1}
+.cinema .slogan span{font-weight:900}
+.cinema .title{text-shadow:0 2px 16px #001c1966}
+@media(max-width:880px){
+ .cinema .title h1{font-size:clamp(58px,min(20vw,13svh),112px)}
+ .cinema .title .slogan{font-size:clamp(19px,5.4vw,26px)}
+ .cinema .kicker{font-size:clamp(13px,3.8vw,16px);letter-spacing:0}
+ .cinema .kicker:before{width:22px;margin-right:10px}
 }
