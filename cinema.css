@@ -47,6 +47,7 @@
 .cinema .stack{position:relative;padding-bottom:22%}
 .cinema .stack img:first-child{aspect-ratio:1;object-position:45% center;width:90%}
 .cinema .stack img+img{position:absolute;width:54%;right:0;bottom:0;outline:8px solid #f8f8f2}
+.cinema .build p+p{margin-top:1em}
 .cinema h3{font-size:clamp(36px,4.4vw,78px);margin:22px 0}
 .cinema .inline,.cinema .sim a{display:inline-block;border-bottom:1px solid;padding:8px 0;margin-top:25px}
 .cinema .sim,.cinema footer{background:#0f2524;color:white}
