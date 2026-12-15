@@ -17,9 +17,9 @@
 .cinema .pill{display:inline-flex;color:#122819;background:var(--lime);border-radius:40px;padding:12px 23px}
 .cinema .title{margin-top:12px}
 .cinema .kicker,.cinema .small{font-size:16px;font-weight:700;letter-spacing:.04em}
-.cinema .kicker:before,.cinema .small:before{content:'';display:inline-block;width:32px;height:3px;background:var(--lime);vertical-align:middle;margin-right:14px}
-.cinema .small{font:600 14px monospace;letter-spacing:.09em}
-.cinema .small:before{background:#4b9967}
+.cinema .kicker:before,.cinema .small:before,#news .small:before{content:'';display:inline-block;width:32px;height:3px;background:var(--lime);vertical-align:middle;margin-right:14px}
+.cinema .small,#news .small{font:600 14px monospace;letter-spacing:.09em}
+.cinema .small:before,#news .small:before{background:#4b9967}
 .cinema h1,.cinema h2,.cinema h3{letter-spacing:-.075em;line-height:1.13;font-weight:850}
 .cinema .slogan span,.cinema #join h2 span{color:var(--lime)}
 .cinema .read{gap:12px}
@@ -67,6 +67,12 @@
 .cinema .fly h3{font-size:clamp(36px,5vw,84px);margin:18px 0 14px;text-wrap:balance}
 .cinema .fly p{font-size:clamp(17px,1.55vw,23px);font-weight:500;opacity:1;max-width:none;line-height:1.65;text-wrap:balance}
 .cinema #films{padding:8vw var(--g)}
+#news{max-width:none;padding-inline:clamp(22px,6.5vw,130px);color:#112e29}
+#news .home-section-heading>div{flex:1 1 min(100%,520px)}
+#news .home-section-heading>a{font-weight:650;padding:8px 0;border-bottom:1px solid}
+#films h2,#news h2{margin:24px 0 16px;line-height:1.15;font-weight:850;letter-spacing:-.055em;font-size:clamp(32px,4.6vw,78px);word-break:keep-all;text-wrap:balance}
+#films .section-intro,#news .section-intro{font-size:clamp(17px,1.45vw,22px);line-height:1.7;max-width:43em;color:#435e54;opacity:1;word-break:keep-all;text-wrap:balance}
+#films .section-intro{margin-bottom:32px}
 .cinema .library{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:4vw;align-items:center}
 .cinema .preview{background:#0e1e20;position:relative;height:clamp(340px,36vw,590px)}
 .cinema .preview img{object-fit:contain;height:100%}
