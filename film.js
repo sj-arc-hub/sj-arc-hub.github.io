@@ -62,7 +62,7 @@ function render(){
   b.replaceChildren(number,clips[n].title,time);
  });
  if(clips[4].custom)$('[data-film]').textContent='▶　'+clips[4].title+' 영상 보기';
- $('.screen small').textContent=clips[8].title;
+ if(clips[8].custom)$('#sim-caption').textContent=clips[8].title;
  if(sim.getAttribute('src')!==clips[8].src){sim.poster=clips[8].poster;sim.src=clips[8].src}
  preview(selected);
  if(reel.getAttribute('src')!==clips[order[current]].src)change(current);
