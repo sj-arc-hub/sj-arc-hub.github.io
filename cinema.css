@@ -62,7 +62,10 @@
 @media(max-width:880px){.cinema .sim h3{font-size:clamp(28px,9.5vw,54px)}}
 .cinema .fly .small:before,.cinema .sim .small:before{background:var(--lime)}
 .cinema .fly img{object-position:50% 50%}
-.cinema .fly h3{font-size:7vw}
+.cinema .fly:after{background:linear-gradient(transparent 30%,#04171444 50%,#041714ed)}
+.cinema .fly figcaption{right:var(--g);text-shadow:0 2px 10px #03171380}
+.cinema .fly h3{font-size:clamp(36px,5vw,84px);margin:18px 0 14px;text-wrap:balance}
+.cinema .fly p{font-size:clamp(17px,1.55vw,23px);font-weight:500;opacity:1;max-width:none;line-height:1.65;text-wrap:balance}
 .cinema #films{padding:8vw var(--g)}
 .cinema .library{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:4vw;align-items:center}
 .cinema .preview{background:#0e1e20;position:relative;height:clamp(340px,36vw,590px)}
@@ -86,7 +89,8 @@
 .cinema .stack{order:2}
 .cinema .full{display:none}
 .cinema .spread{height:60svh}
-.cinema .fly h3{font-size:48px}
+.cinema .fly h3{font-size:clamp(30px,9vw,45px)}
+.cinema .fly:after{background:linear-gradient(transparent 15%,#04171480 50%,#041714f5)}
 .cinema .sim video{height:55svh}
 .cinema .controls{gap:15px}
 .cinema .hero{min-height:560px}
