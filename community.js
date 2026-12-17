@@ -12,11 +12,39 @@ function pager(count,size=24) {
   const current=Math.max(0,Number(params.get('page'))||0), link=n=>{const p=new URLSearchParams(params);p.set('page',n);return '?'+p;};
   return count>size?`<nav class="pagination" aria-label="페이지">${current?`<a href="${esc(link(current-1))}">이전</a>`:''}<span>${current+1} / ${Math.ceil(count/size)}</span>${(current+1)*size<count?`<a href="${esc(link(current+1))}">다음</a>`:''}</nav>`:'';
 }
+function clubIntro(label,title,intro,link='') {
+  return `<div class="club-intro">
+    <div class="club-label">SJ-ARC　 /　 ${label}</div>
+    <h1>${title}<span>.</span></h1>
+    <p>${intro}</p>
+    ${link}
+  </div>`;
+}
+function person(p,role) {
+  const portrait=photoUrl(p.photo_path);
+  const links=[
+    external(p.website,p.kind==='staff'?'홈페이지':'교수 소개'),
+    external(p.github,'GitHub'),
+    p.contact_email?`<a href="mailto:${esc(p.contact_email)}">이메일</a>`:''
+  ].join('');
+  return `<article class="profile">
+    ${portrait?`<img src="${esc(portrait)}" alt="${esc(p.name)}" loading="lazy">`:''}
+    <h3>${esc(p.name)}${p.title&&p.title!==role?` <span>${esc(p.title)}</span>`:''}</h3>
+    ${p.department?`<p>${esc(p.department)}</p>`:''}
+    ${p.bio&&p.bio.trim()!==role?`<p>${esc(p.bio)}</p>`:''}
+    ${links?`<div class="actions">${links}</div>`:''}
+  </article>`;
+}
 async function team() {
   const people=await result(client.from('team_people').select('*').eq('active',true).order('sort_order').order('name'));
-  const cards=list=>list.length?`<div class="team-list">${list.map(p=>`<article class="card person-card">${p.photo_path?`<img class="person-photo" src="${esc(photoUrl(p.photo_path))}" alt="${esc(p.name)}" loading="lazy">`:`<span class="initial" aria-hidden="true">${esc(p.name.trim().slice(0,1))}</span>`}<div class="card-body"><span class="tag">${esc(p.title|| (p.kind==='advisor'?'지도교수':'운영진'))}</span><h2>${esc(p.name)}</h2>${p.department?`<p>${esc(p.department)}</p>`:''}${p.bio?`<p class="body-text">${esc(p.bio)}</p>`:''}${p.website||p.github||p.contact_email?`<div class="actions">${external(p.website,'학과·연구실')}${external(p.github,'GitHub')}${p.contact_email?`<a href="mailto:${esc(p.contact_email)}">이메일</a>`:''}</div>`:''}</div></article>`).join('')}</div>`:empty('등록된 소개가 없습니다.');
-  const advisors=people.filter(x=>x.kind==='advisor');
-  view.innerHTML=heading('운영진 & 지도교수','함께 만들고, 비행하고, 배우는 사람들',manager('team'))+`<div class="people"><section><div class="section-label">ADVISOR · 지도교수</div>${cards(advisors)}</section><section><div class="section-label">MENTOR · 동아리 지도 및 자문</div>${cards(people.filter(x=>x.kind==='mentor'))}</section><section><div class="section-label">STAFF · 운영진</div>${cards(people.filter(x=>x.kind==='staff'))}</section></div>`;
+  const roles=[['advisor','지도교수'],['mentor','동아리 지도 및 자문'],['staff','운영진']];
+  const groups=roles.map(([kind,role])=>{
+    const members=people.filter(p=>p.kind===kind);
+    return members.length?`<section><h2>${role}</h2>${members.map(p=>person(p,role)).join('')}</section>`:'';
+  }).join('');
+  view.innerHTML=clubIntro('TEAM','운영진과 지도교수','기체 조립부터 첫 비행까지, 학우님들과 함께하는 교수님과 운영진을 소개합니다.',manager('team'))+
+    (groups?`<div class="club-people">${groups}</div>`:empty('운영진 소개를 준비하고 있어요.'))+
+    '<div class="club-next"><h2>SJ-ARC와 함께하고 싶으신가요?</h2><a href="./SJ-ARC-Home.dc.html#join">가입 안내 보기　→</a></div>';
 }
 function steps(track,current){
  return '<div class="steps">'+levels[track].map((name,i)=>'<span class="'+(i<current?'filled':'')+'">'+(current?'':'<b>LV'+(i+1)+'</b> '+name)+'</span>').join('')+'</div>';
@@ -34,22 +62,95 @@ async function directory() {
     (data.length?`<div class="table-wrap"><table><thead><tr><th>이름</th><th>트랙</th><th>현재 레벨</th><th>누적 점수</th><th>최근 승급</th></tr></thead><tbody>${data.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.track)}</td><td><span class="level-name">${esc(levelLabel(m.track,m.level))}</span>${steps(m.track,m.level)}</td><td>${m.score}</td><td>${esc(m.promoted_on||'—')}</td></tr>`).join('')}</tbody></table></div>`:empty('조건에 맞는 회원이 없습니다.'))+pager(count,50)+
     `<section class="panel"><h2>승급자료 제출</h2><p>세미나 발표, 문서화한 자료, 유튜브 영상 등을 근거로 제출합니다. 운영진의 승인 후 레벨 현황에 반영됩니다.</p><a class="primary" href="./SJ-ARC-Board.dc.html?category=${encodeURIComponent('승급자료')}">승급자료 게시판</a></section>`;
 }
+function albumFilters() {
+  const query=new URLSearchParams();
+  for(const key of ['category','page'])if(params.get(key))query.set(key,params.get(key));
+  return query;
+}
+function albumLink(album) {
+  const query=albumFilters();
+  query.set('id',album.id);
+  const cover=album.album_photos?.[0];
+  return `<article><a href="?${esc(query.toString())}">
+    <div class="album-frame">${cover?mediaView(cover,true):'<div class="no-photo">사진과 영상을 준비하고 있어요.</div>'}</div>
+    <div class="album-meta">${esc(album.category)}<time datetime="${esc(album.event_date)}">${esc(album.event_date.replaceAll('-','.'))}</time></div>
+    <h2>${esc(album.title)}</h2>
+    ${album.description?`<p>${esc(album.description)}</p>`:''}
+  </a></article>`;
+}
 async function gallery() {
   if(id) {
     const album=await result(client.from('albums').select('*').neq('id',filmAlbum).eq('id',id).eq('published',true).single());
     const photos=await result(client.from('album_photos').select('*').eq('album_id',id).eq('active',true).order('sort_order').order('updated_at'));
-    view.innerHTML=`<a href="./SJ-ARC-Gallery.dc.html">← 앨범 목록</a>`+heading(album.title,`${album.event_date} · ${album.category}`,manager('gallery'))+
-      `<p class="body-text">${esc(album.description)}</p>`+(photos.length?`<div class="grid album-detail">${photos.map(p=>`<figure class="card">${mediaView(p)}<figcaption class="photo-caption">${esc(p.caption)}</figcaption></figure>`).join('')}</div>`:empty('등록된 사진·동영상이 없습니다.'));
+    const back=albumFilters();
+    document.title=album.title+' · 활동 갤러리 · SJ-ARC';
+    view.innerHTML=`<div class="album-heading">
+      <div class="club-tools"><a href="./SJ-ARC-Gallery.dc.html${back.size?'?'+esc(back.toString()):''}#albums">← 앨범 목록</a>${manager('gallery')}</div>
+      <div class="club-label">${esc(album.category)}　 /　 ${esc(album.event_date.replaceAll('-','.'))}</div>
+      <h1>${esc(album.title)}</h1>
+      ${album.description?`<p>${esc(album.description)}</p>`:''}
+    </div>`+(photos.length?`<div class="album-media">${photos.map(p=>`<figure>${mediaView(p)}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>`:empty('사진과 영상을 준비하고 있어요.'));
+    enablePhotoViewer();
     return;
   }
   const cat=params.get('category')||'',offset=Math.max(0,Number(params.get('page'))||0)*24;
   // '*' keeps existing photo albums readable before the optional video migration is applied.
-  let query=client.from('albums').select('*,album_photos(*)',{count:'exact'}).neq('id',filmAlbum).eq('published',true).eq('album_photos.active',true).order('sort_order',{referencedTable:'album_photos'}).limit(1,{referencedTable:'album_photos'}).order('event_date',{ascending:false}).range(offset,offset+23);
+  let query=client.from('albums').select('*,album_photos(*)',{count:'exact'}).neq('id',filmAlbum).eq('published',true).eq('album_photos.active',true).order('sort_order',{referencedTable:'album_photos'}).order('updated_at',{referencedTable:'album_photos'}).limit(1,{referencedTable:'album_photos'}).order('event_date',{ascending:false}).range(offset,offset+23);
   if(cat)query=query.eq('category',cat);
   const {data,error,count}=await query;if(error)throw error;
-  view.innerHTML=heading('활동 갤러리','제작부터 비행까지, 사진과 영상으로 함께한 활동을 모았습니다.',manager('gallery'))+
-    `<nav class="categories" aria-label="활동 분류">${['',...albumCategories].map(c=>`<a href="?category=${encodeURIComponent(c)}" ${c===cat?'aria-current="page"':''}>${c||'전체'}</a>`).join('')}</nav>`+
-    (data.length?`<div class="grid albums">${data.map(a=>`<article class="card"><a href="?id=${a.id}">${a.album_photos?.[0]?mediaView(a.album_photos[0],true):'<div class="no-photo">사진·영상 준비 중</div>'}<div class="card-body"><span class="tag">${esc(a.category)}</span><h2>${esc(a.title)}</h2><p class="small">${esc(a.event_date)}</p><p>${esc(a.description.slice(0,150))}</p></div></a></article>`).join('')}</div>`:empty('공개된 앨범이 없습니다.'))+pager(count);
+  view.innerHTML=clubIntro('GALLERY','활동 갤러리','함께 드론을 만들고 날리며 보낸 시간을 사진과 영상으로 담았어요.',
+    '<a href="./SJ-ARC-Home.dc.html#films">현장 영상 보기　↗</a>'+manager('gallery'))+
+    `<div class="club-tools" id="albums"><nav class="categories" aria-label="활동 분류">${['',...albumCategories].map(c=>`<a href="?category=${encodeURIComponent(c)}#albums" ${c===cat?'aria-current="page"':''}>${c||'전체'}</a>`).join('')}</nav></div>`+
+    (data.length?`<div class="club-albums">${data.map(albumLink).join('')}</div>`:'<div class="empty">아직 공개된 앨범이 없어요. <a href="./SJ-ARC-Gallery.dc.html#albums">전체 앨범 보기 →</a></div>')+pager(count);
+  if(location.hash==='#albums')view.querySelector('#albums').scrollIntoView();
+}
+
+function enablePhotoViewer(){
+  const links=[...view.querySelectorAll('.gallery-photo')].map(image=>image.closest('a'));
+  if(!links.length)return;
+  const dialog=document.getElementById('dialog');
+  dialog.className='photo-viewer';
+  dialog.setAttribute('aria-label','사진 크게 보기');
+  dialog.innerHTML=`<div><a target="_blank" rel="noopener">원본 보기 ↗</a><button type="button" autofocus>닫기　×</button></div>
+    <img alt="">
+    <div><button type="button" aria-label="이전 사진">←</button><span aria-live="polite"></span><button type="button" aria-label="다음 사진">→</button></div>`;
+  const [close,prev,next]=dialog.querySelectorAll('button');
+  const image=dialog.querySelector('img');
+  let index=0;
+  function show(i){
+    index=(i+links.length)%links.length;
+    const link=links[index];
+    image.src=link.href;
+    image.alt=link.querySelector('img').alt;
+    dialog.querySelector('a').href=link.href;
+    dialog.querySelector('span').textContent=[image.alt,`${index+1} / ${links.length}`].filter(Boolean).join('　');
+  }
+  links.forEach((link,i)=>{
+    link.setAttribute('aria-label',`${link.querySelector('img').alt||'사진 '+(i+1)} 크게 보기`);
+    link.setAttribute('aria-haspopup','dialog');
+    link.addEventListener('click',e=>{
+      if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      show(i);
+      dialog.showModal();
+    });
+  });
+  close.onclick=()=>dialog.close();
+  if(links.length===1)prev.hidden=next.hidden=true;
+  prev.onclick=()=>show(index-1);
+  next.onclick=()=>show(index+1);
+  dialog.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft')show(index-1);
+    if(e.key==='ArrowRight')show(index+1);
+  });
+  let start;
+  image.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null;},{passive:true});
+  image.addEventListener('touchend',e=>{
+    if(!start)return;
+    const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+    if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))show(index+(dx<0?1:-1));
+    start=null;
+  });
 }
 
 async function board() {

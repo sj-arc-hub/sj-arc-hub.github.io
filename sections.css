@@ -5,8 +5,6 @@ main:not(.copy-editor) h1{font-size:clamp(36px,4.8vw,78px);line-height:1.12;lett
 .heading{gap:22px;margin-bottom:clamp(30px,3.5vw,58px);align-items:end}
 .heading>div{flex:1;min-width:min(100%,315px)}
 .heading p,.account-intro .intro{font-size:clamp(17px,1.45vw,21px);line-height:1.65;margin:16px 0 0;color:var(--muted)}
-body[data-page=team]{--label:'CLUB TEAM'}
-body[data-page=gallery]{--label:'FIELD NOTES'}
 body[data-page=levels]{--label:'MEMBER LEVELS'}
 body[data-page=projects]{--label:'PROJECTS'}
 body[data-page=board]{--label:'COMMUNITY'}
@@ -28,39 +26,112 @@ main a.primary:hover,main button.primary:hover,.toolbar button:hover{background:
 main .panel{border-color:var(--rule);padding:clamp(22px,3vw,46px)}
 main .panel h2{font-size:clamp(23px,2.3vw,36px)}
 [data-page=manage] main h1{font-size:clamp(32px,3vw,52px)}
-/* People */
-[data-page=team] #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 5vw}
-[data-page=team] .heading{grid-column:1/-1}
-[data-page=team] #view:after{content:"";grid-column:1;grid-row:2;background:url('./assets/films/p15.jpg') 50% 42%/cover;border-radius:20px;min-height:380px;max-height:680px}
-.people{grid-column:2;grid-row:2}
-.people section{border-top:1px solid var(--rule);padding:24px 0}
-.people section:first-child{border-color:var(--ink)}
-.section-label{margin:0 0 16px;letter-spacing:.04em;font:650 15px/1.5 'Pretendard Variable',sans-serif;color:#356655}
-.person-card{gap:20px;background:none;padding:0;border:0;border-radius:0}
-.initial,.person-card .person-photo{width:84px;height:84px;border-radius:50%;flex:none}
-.initial{display:grid;place-items:center;font-size:31px;font-weight:750;background:var(--ink);color:var(--leaf)}
-.people section:nth-child(2) .initial{background:var(--leaf);color:var(--ink)}
-.people section:nth-child(3) .initial{background:#dce9df;color:var(--ink)}
-.person-card h2{display:inline-block;font-size:30px;margin:0;vertical-align:middle}
-.person-card .tag{float:right;margin:2px 0 4px 12px}
-.person-card .actions a{font-size:16px;font-weight:650;border-bottom:1px solid;text-decoration:none}
-.person-card .actions a:after{content:' ↗'}
-/* Albums */
-.albums,.album-detail{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 2.4vw}
-.albums .card,.album-detail .card{background:none;border:0;border-radius:0}
-.albums a{display:block;text-decoration:none;color:var(--ink)}
-.albums :is(.album-cover,.video-cover,.no-photo){aspect-ratio:1.65;border-radius:18px;overflow:hidden}
-.albums .card-body{padding:20px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.albums .card h2{order:2;font-size:clamp(23px,2.2vw,36px);margin:0;width:100%}
-.albums .card p{order:3;margin:0;font-size:17px}
-.albums .card .small{order:1;font-size:15px;font-variant-numeric:tabular-nums}
-.albums a:hover h2{color:#267452}
-.albums a:hover .album-cover{filter:brightness(.93)}
-.album-detail{align-items:start}
-.album-detail .gallery-photo,.album-detail .video-shell{border-radius:15px}
-.album-detail .photo-caption{padding:0;font-size:16px}
-.album-detail .photo-caption:empty{display:none}
-[data-page=gallery] #view>a{display:inline-block;margin-bottom:28px}
+/* Club pages share the home page's photographic introductions. */
+body:is([data-page=team],[data-page=gallery]) main{padding:0 0 clamp(70px,8vw,128px)}
+body:is([data-page=team],[data-page=gallery]) :is(#view > :not(.club-intro),#notice){margin-inline:var(--gutter)}
+body:is([data-page=team],[data-page=gallery]) #nav{border-bottom:0}
+.club-intro{
+  color:#fff;
+  background:linear-gradient(90deg,rgba(6,37,30,.97),rgba(6,37,30,.84) 36%,rgba(6,37,30,.08) 78%),
+             var(--scene) center 43%/cover no-repeat #123f32;
+  position:relative;
+  padding:clamp(44px,5vw,84px) var(--gutter);
+  margin-bottom:clamp(28px,3vw,54px);
+}
+[data-page=team] .club-intro{--scene:url('./assets/films/p15.jpg');background-position:center 16%}
+[data-page=gallery] .club-intro{--scene:url('./assets/films/p21.jpg')}
+.club-label{display:flex;align-items:center;gap:14px;font:650 14px/1.5 ui-monospace,monospace;letter-spacing:.09em;margin-bottom:20px}
+.club-label:before{content:"";width:32px;height:3px;background:var(--leaf)}
+.club-intro h1 span{color:var(--leaf)}
+main .club-intro p{color:#fff;max-width:min(25em,54%);font-size:clamp(17px,1.45vw,22px);line-height:1.65;margin:18px 0 0;text-wrap:balance}
+.club-intro a{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;color:#fff;font-weight:650;border-bottom:1px solid #fffa}
+.club-intro a:hover{color:var(--leaf);text-decoration:none}
+main .club-intro a.primary{position:absolute;right:var(--gutter);top:22px;background:#102e29e8;margin:0;padding:11px 18px;border:1px solid #ffffff85}
+.club-tools{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:30px;scroll-margin-top:24px}
+.club-tools .categories{margin:0}
+.club-tools a.primary{margin-left:auto}
+.club-people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,56px)}
+.club-people section{border-top:2px solid var(--ink);padding-top:24px}
+.club-people h2{display:flex;gap:12px;align-items:center;margin:0;color:#216048;font-size:19px;letter-spacing:-.03em}
+.club-people h2:before{content:"";width:10px;height:10px;border-radius:50%;background:#4b9967}
+.profile{padding:22px 0 0;display:flow-root}
+.profile+.profile{margin-top:20px;border-top:1px solid var(--rule)}
+.profile img{float:right;width:clamp(60px,6vw,90px);aspect-ratio:1;object-fit:cover;border-radius:50%;margin:0 0 10px 10px}
+.profile h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;margin:0;font-size:clamp(29px,2.7vw,42px);line-height:1.25;font-weight:800;letter-spacing:-.05em}
+.profile h3 span{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.profile p,.album-heading p{color:var(--muted);line-height:1.75;white-space:pre-line;margin:10px 0 0;font-size:17px}
+.profile .actions{margin-top:12px}
+.profile a,.album-heading a:not(.primary){display:inline-flex;align-items:center;min-height:44px;font-weight:680}
+.profile a:after{content:'↗';margin-left:7px}
+.club-next{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-top:clamp(44px,5.5vw,86px);padding:clamp(28px,3.5vw,54px);background:#174b39;color:white;border-radius:18px}
+.club-next h2{margin:0;font-size:clamp(24px,2.5vw,38px)}
+.club-next a{border-radius:32px;background:var(--leaf);padding:15px 22px;color:var(--ink);font-weight:750}
+.club-albums,.album-media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 2.2vw}
+.club-albums a{display:block;color:inherit;text-decoration:none}
+.album-frame{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:4/3;background:#e1e9de}
+.album-frame :is(.album-cover,.video-cover,.no-photo){width:100%;height:100%;aspect-ratio:auto}
+.album-frame .album-cover{object-position:center 23%}
+.album-frame:after{content:'↗';position:absolute;top:14px;right:14px;display:grid;place-items:center;width:40px;height:40px;color:white;background:#0e3029cf;border-radius:50%;font-size:20px}
+.club-albums a:is(:hover,:focus-visible) .album-frame:after{color:var(--ink);background:var(--leaf)}
+.album-meta{display:flex;align-items:center;gap:14px;margin:20px 0 10px;font-size:15px;color:#216048;font-weight:700}
+.album-meta time{font:500 14px ui-monospace,monospace;color:var(--muted)}
+.club-albums h2{font-size:clamp(23px,2vw,32px);margin:0;font-weight:780}
+.club-albums p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);font-size:17px;line-height:1.65;margin:10px 0 0}
+.album-heading{border-top:1px solid var(--rule);padding:28px 0 36px}
+.album-heading .club-label{color:#216048;letter-spacing:.03em;font-family:inherit;font-size:16px}
+.album-heading .club-label:before{background:#4b9967}
+.album-heading p{margin-top:22px}
+.album-media{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.album-media figure{margin:0;min-width:0}
+.album-media figure>a{display:block;cursor:zoom-in}
+.album-media :is(.gallery-photo,.video-shell){border-radius:16px;overflow:hidden;background:#e5ebe3}
+.album-media .video-shell{background:var(--ink);width:100%;min-height:0;grid-template-columns:minmax(0,1fr)}
+.album-media .video-shell :is(video,iframe){min-height:0}
+.album-media figcaption:not(:empty){margin-top:12px;font-size:16px;color:var(--muted)}
+.album-media .video-link{padding:12px 0 0}
+@media(prefers-reduced-motion:no-preference){
+ .album-frame .album-cover{transition:transform .45s}
+ .club-albums a:hover .album-cover{transform:scale(1.04)}
+}
+html:has(.photo-viewer[open]){overflow:hidden}
+.photo-viewer{background:#0c211c;color:white;padding:12px 18px;border:none;width:min(1200px,97vw);max-width:none;max-height:96dvh}
+.photo-viewer::backdrop{background:#051510ed}
+.photo-viewer>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.photo-viewer img{display:block;width:100%;height:calc(96vh - 166px);height:calc(96dvh - 166px);object-fit:contain;margin:8px auto}
+.photo-viewer a{color:var(--leaf);padding:12px 0}
+.photo-viewer button{background:none;border:1px solid #fff6;border-radius:30px;color:white;min-width:48px}
+.photo-viewer button[aria-label]{font-size:21px;padding:6px 12px}
+.photo-viewer button:hover{background:var(--leaf);color:var(--ink)}
+.photo-viewer :focus-visible{outline-color:var(--leaf)}
+.photo-viewer span{text-align:center;margin:auto;max-height:3em;overflow:auto;line-height:1.5}
+@media(max-width:980px){
+ .club-albums{grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 24px}
+ .club-people{grid-template-columns:1fr;gap:26px}
+ .club-people section{display:grid;grid-template-columns:32% 1fr;align-items:start}
+ .club-people h2{padding-top:6px}
+ .profile{grid-column:2;padding:0}
+ .profile+.profile{padding-top:20px}
+}
+@media(max-width:720px){
+ .club-intro{padding-top:clamp(148px,39vw,210px);padding-bottom:30px;background:linear-gradient(to bottom,#092e2600 4%,#092e2640 25vw,#092e26bd 42vw,#092e26 65vw),var(--scene) center top/100% auto no-repeat #092e26}
+ [data-page=gallery] .club-intro{background-position:center,center -9vw}
+ [data-page=team] .club-intro{background-position:center,center top}
+ main .club-intro a.primary{top:clamp(129px,calc(39vw - 19px),191px);padding:10px 14px;font-size:15px}
+ .club-intro .club-label{font-size:12px;gap:8px;letter-spacing:.04em;word-spacing:-.25em}
+ .club-intro .club-label:before{width:22px}
+ main .club-intro p{max-width:26em;margin-top:14px}
+ .club-intro a{margin-top:10px}
+ .club-label{margin-bottom:14px;font-size:13px}
+ .club-people section{display:block;padding-top:18px}
+ .club-people h2{padding:0;font-size:17px}
+ .profile{padding-top:14px}
+ .profile .actions{margin-top:4px}
+ .club-albums,.album-media{grid-template-columns:minmax(0,1fr);gap:32px}
+ .club-tools{margin-bottom:22px}
+ .club-tools .categories a{min-height:44px;display:flex;align-items:center}
+ .album-meta{margin:14px 0 8px}
+ .photo-viewer{padding-inline:10px}
+}
 /* Portfolio */
 .project-grid{display:flex;flex-direction:column;gap:50px}
 .project-grid .card,.project-empty{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:center;background:var(--ink);border:none;color:white;border-radius:22px;overflow:hidden}
@@ -120,14 +191,11 @@ main .article h1{font-size:clamp(28px,3.5vw,48px)}
 #status:not(.error){border:none;background:#e7f0e2}
 @media(max-width:980px){
  .tracks{grid-template-columns:1fr;gap:26px}
- [data-page=team] #view{display:block}
- [data-page=team] #view:after{display:block;min-height:0;aspect-ratio:1.65}
  #signed-out,.project-grid .card,.project-empty{grid-template-columns:minmax(0,1fr)}
  .project-grid .card-body,.project-empty p{grid-area:auto;margin:0}
  #signed-out:before{min-height:0;aspect-ratio:2.2}
 }
 @media(max-width:720px){
- .albums,.album-detail{grid-template-columns:minmax(0,1fr);gap:32px}
  .tabs a,.categories a{font-size:15px;padding:10px 13px}
  .tabs,.categories{gap:7px;margin-bottom:24px}
  .post-row{flex-wrap:wrap;padding:22px 2px;gap:12px 8px}
@@ -148,9 +216,6 @@ main .article h1{font-size:clamp(28px,3.5vw,48px)}
  [data-page=levels] td:nth-child(4):before{content:"누적 점수 ";color:#53695d}
  [data-page=levels] td:nth-child(5):before{content:"최근 승급 ";color:#53695d}
  [data-page=levels] td:nth-child(n+4){font-size:14px}
- .initial,.person-card .person-photo{width:60px;height:60px;font-size:25px}
- .person-card{gap:14px}
- .person-card h2{font-size:25px}
  #signed-out>div,#account{padding:24px}
  #account button{font-size:15px;padding:10px}
  .application{margin-inline:0}
@@ -162,7 +227,6 @@ main .article h1{font-size:clamp(28px,3.5vw,48px)}
  .toolbar label:last-of-type{flex:1;min-width:130px}
  .toolbar button{min-width:80px;padding-inline:16px}
  [data-page=levels] .toolbar label:first-child{flex-basis:100%}
- .person-card .tag{margin-left:5px}
 }
 @media(max-width:400px){
  .tracks{padding:17px}
