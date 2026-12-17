@@ -7,12 +7,12 @@
 <meta name="description" content="세종사이버대학교 드론 제작·운영 동아리. 직접 만들고 함께 날리며 자율비행을 배웁니다.">
 <link rel="icon" href="./assets/sjarc-flight-mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./home.css?v=20261213">
-<script type="module" src="./home.js?v=20261215c"></script>
+<script type="module" src="./home.js?v=20261217"></script>
 <script type="module" src="./hero-photo.js"></script>
 <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./cinema.css?v=1215g"><script type="module" src="./film.js?v=20261215e"></script><link rel="stylesheet" href="./site-shell.css?v=1215"><script type="module" src="./site-shell.js?v=1215"></script></head>
+<link rel="stylesheet" href="./cinema.css?v=1217"><script type="module" src="./film.js?v=20261217"></script><link rel="stylesheet" href="./site-shell.css?v=1215"><script type="module" src="./site-shell.js?v=1215"></script></head>
 <body data-page="home">
 <div class="min-h-screen flex flex-col">
 <a class="skip-link" href="#main-content">본문 바로가기</a>
@@ -214,20 +214,42 @@
       </div>
     </section>
 </details>
-<div class="cinema"><section id="join"><div><div class="small"><span data-copy="join.title">가입 안내</span>　 /　 JOIN SJ-ARC</div><h2>다음 모임은<br>함께해요<span>.</span></h2>
-<p><span data-copy="join.description">세종사이버대학교 재학생·휴학생·졸업생이라면 함께할 수 있습니다.
-가입 신청 버튼을 누르고 Google 계정으로 로그인해 주세요.</span></p><p><span data-copy="join.meeting">월 1회 정기모임
-날짜·시간·장소는 카카오톡방 공지</span></p><p><span data-copy="join.fee">학기당 100,000원</span><br>
-                <span class="text-[14px]"><span data-copy="join.feeNote">가입 및 회비 안내는 이메일로 문의해 주세요.</span></span></p>
+<div class="cinema"><section id="join" aria-labelledby="join-heading">
+<div>
+<div class="small">06　 /　 JOIN</div>
+<h2 id="join-heading" data-copy="join.title">SJ-ARC와 함께하세요.</h2>
+<p data-copy="join.description">세종사이버대학교 재학생·휴학생·졸업생 모두 환영합니다. 드론이 처음이라면 기체 조립부터 함께 시작해 봐요.</p>
+<dl class="join-facts">
+<div><dt>정기모임</dt><dd data-copy="join.meeting">매달 한 번 모여요. 날짜와 장소는 카카오톡방에서 알려드려요.</dd></div>
+<div><dt>회비</dt><dd data-copy="join.fee">학기당 10만 원</dd></div>
+</dl>
+<div class="join-actions">
 <a class="pill" href="./admin.html">가입 신청　↗</a>
-<a data-copy-link="links.join" href="mailto:chungh@sjcu.ac.kr" target="_blank" rel="noopener" id="cta-final-join">
-              <span data-copy="join.button">이메일로 가입 문의</span>
-            </a>
-            <a data-copy-link="links.discord" href="https://discord.gg/w3qv3dvzQN" target="_blank" rel="noopener" id="cta-discord">
-              <iconify-icon icon="lucide:message-square"></iconify-icon> 디스코드 참여
-            </a>
+<a href="#faq">가입 전 자주 묻는 질문 ↓</a>
+</div>
+<p data-copy="join.feeNote">온라인 신청이 어려우신가요? 이메일로 운영진에게 직접 등록을 요청하실 수 있어요.</p>
+<div class="join-actions">
+<a data-copy-link="links.join" href="mailto:chungh@sjcu.ac.kr" id="cta-final-join"><span data-copy="join.button">이메일로 문의하기</span></a>
+<a data-copy-link="links.discord" href="https://discord.gg/w3qv3dvzQN" target="_blank" rel="noopener" id="cta-discord"><iconify-icon icon="lucide:message-square"></iconify-icon> 디스코드 참여</a>
+</div>
 </div><div class="photos"><img loading="lazy" src="./assets/films/p4.jpg" alt="10월 정기모임 단체사진"><sjarc-hero variant="light"></sjarc-hero></div></section></div>
-<section class="home-section home-faq" aria-labelledby="faq-title"><p class="home-eyebrow">BEFORE YOU JOIN</p><h2 id="faq-title">가입 전 자주 묻는 질문</h2><div class="faq-list"><details><summary><span data-copy="faq.learn.question">무엇을 할 수 있나요?</span></summary><p data-copy="faq.learn.answer">드론 제작·세팅부터 비행 제어 소프트웨어 활용과 기체 연동까지 함께 배웁니다. ROS2 기반 프로그래밍과 자율비행 프로젝트도 단계적으로 경험합니다.</p></details><details><summary><span data-copy="faq.who.question">누가 가입할 수 있나요?</span></summary><p data-copy="faq.who.answer">세종사이버대학교 재학생·휴학생·졸업생 모두 가입할 수 있습니다.</p></details><details><summary><span data-copy="faq.fee.question">회비는 얼마인가요?</span></summary><p data-copy="faq.fee.answer">회비는 학기당 100,000원입니다.</p></details><details><summary><span data-copy="faq.join.question">어떻게 가입하나요?</span></summary><p data-copy="faq.join.answer">가입 신청을 누르고 Google 계정으로 로그인한 후 신청서를 제출하세요. 운영진이 신청 내용과 회비 납부를 확인하면 회원 명단에 등록됩니다. 내 계정에서 승인 결과를 확인하세요.</p></details><details><summary><span data-copy="faq.meeting.question">모임은 언제 하나요?</span></summary><p data-copy="faq.meeting.answer">매달 1회 정기모임을 진행합니다. 구체적인 날짜·시간·장소는 카카오톡방에서 공지합니다.</p></details></div><p class="faq-contact">더 궁금한 점은 <a data-copy-link="links.join" href="mailto:chungh@sjcu.ac.kr">이메일로 문의해 주세요.</a></p></section>
+<section id="faq" class="home-section home-faq" aria-labelledby="faq-title">
+<h2 id="faq-title">가입 전 자주 묻는 질문</h2>
+<div class="faq-list">
+<details><summary><span data-copy="faq.who.question">누가 가입할 수 있나요?</span></summary>
+<p data-copy="faq.who.answer">세종사이버대학교 재학생·휴학생·졸업생 모두 가입할 수 있습니다.</p></details>
+<details><summary><span data-copy="faq.learn.question">드론이 처음인데 어떤 것부터 배우나요?</span></summary>
+<p data-copy="faq.learn.answer">부품이 어떤 역할을 하는지 살펴보고, 학우님들과 함께 드론을 조립하고 조종해 봅니다. 프로그래밍에 관심이 있다면 PX4와 Gazebo로 자율비행을 실습하고 ROS 2로 드론을 제어하는 방법도 배울 수 있어요.</p></details>
+<details><summary><span data-copy="faq.meeting.question">정기모임은 언제, 어디서 열리나요?</span></summary>
+<p data-copy="faq.meeting.answer">매달 한 번 정기모임을 엽니다. 모임 날짜와 시간, 장소는 동아리 카카오톡방에 공지해요.</p></details>
+<details><summary><span data-copy="faq.fee.question">회비는 얼마인가요?</span></summary>
+<p data-copy="faq.fee.answer">회비는 한 학기에 10만 원입니다. 납부 방법이 궁금하시면 운영진에게 이메일로 문의해 주세요.</p></details>
+<details><summary><span data-copy="faq.join.question">가입 신청과 승인 확인은 어떻게 하나요?</span></summary>
+<p data-copy="faq.join.answer">‘가입 신청’을 누르고 Google 계정으로 로그인한 뒤 신청서를 작성해 제출해 주세요.
+운영진이 신청 내용과 회비 납부를 확인하고 승인하면 회원 명단에 자동으로 등록됩니다. 승인 결과나 보완 요청은 ‘내 계정’에서 확인할 수 있어요.</p></details>
+</div>
+<p class="faq-contact">더 궁금한 점이 있으면 <a data-copy-link="links.join" data-contact-label href="mailto:chungh@sjcu.ac.kr">chungh@sjcu.ac.kr</a>로 문의해 주세요.</p>
+</section>
   </main>
 
 <aside class="home-visits" aria-label="방문 현황"><p>오늘 방문 <strong id="visits-today">—</strong><span aria-hidden="true"> · </span>누적 방문 <strong id="visits-total">—</strong></p><p id="visits-note">집계 시작 이후 · 브라우저별 하루 1회 기준의 참고용 수치입니다.</p></aside>

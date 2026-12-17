@@ -341,7 +341,7 @@ export const copyFields = [
     "group": "가입·모임 안내",
     "type": "text",
     "max": 100,
-    "default": "가입 안내"
+    "default": "SJ-ARC와 함께하세요."
   },
   {
     "key": "join.description",
@@ -349,7 +349,7 @@ export const copyFields = [
     "group": "가입·모임 안내",
     "type": "text",
     "max": 500,
-    "default": "세종사이버대학교 재학생·휴학생·졸업생이라면 함께할 수 있습니다.\n가입 신청 버튼을 누르고 Google 계정으로 로그인해 주세요."
+    "default": "세종사이버대학교 재학생·휴학생·졸업생 모두 환영합니다. 드론이 처음이라면 기체 조립부터 함께 시작해 봐요."
   },
   {
     "key": "join.meeting",
@@ -357,7 +357,7 @@ export const copyFields = [
     "group": "가입·모임 안내",
     "type": "text",
     "max": 500,
-    "default": "월 1회 정기모임\n날짜·시간·장소는 카카오톡방 공지"
+    "default": "매달 한 번 모여요. 날짜와 장소는 카카오톡방에서 알려드려요."
   },
   {
     "key": "join.fee",
@@ -365,23 +365,23 @@ export const copyFields = [
     "group": "가입·모임 안내",
     "type": "text",
     "max": 100,
-    "default": "학기당 100,000원"
+    "default": "학기당 10만 원"
   },
   {
     "key": "join.feeNote",
-    "label": "회비 설명",
+    "label": "온라인 신청 도움말",
     "group": "가입·모임 안내",
     "type": "text",
     "max": 300,
-    "default": "가입 및 회비 안내는 이메일로 문의해 주세요."
+    "default": "온라인 신청이 어려우신가요? 이메일로 운영진에게 직접 등록을 요청하실 수 있어요."
   },
   {
     "key": "join.button",
-    "label": "하단 가입 버튼",
+    "label": "이메일 문의 버튼",
     "group": "가입·모임 안내",
     "type": "text",
     "max": 40,
-    "default": "이메일로 가입 문의"
+    "default": "이메일로 문의하기"
   },
   {
     "key": "footer.description",
@@ -425,19 +425,19 @@ export const copyFields = [
   },
   {
     "key": "faq.learn.question",
-    "label": "질문 · 무엇을 할 수 있나요?",
+    "label": "질문 · 드론이 처음인데 어떤 것부터 배우나요?",
     "group": "가입 FAQ",
     "type": "text",
     "max": 120,
-    "default": "무엇을 할 수 있나요?"
+    "default": "드론이 처음인데 어떤 것부터 배우나요?"
   },
   {
     "key": "faq.learn.answer",
-    "label": "답변 · 무엇을 할 수 있나요?",
+    "label": "답변 · 드론이 처음인데 어떤 것부터 배우나요?",
     "group": "가입 FAQ",
     "type": "text",
     "max": 800,
-    "default": "드론 제작·세팅부터 비행 제어 소프트웨어 활용과 기체 연동까지 함께 배웁니다. ROS2 기반 프로그래밍과 자율비행 프로젝트도 단계적으로 경험합니다."
+    "default": "부품이 어떤 역할을 하는지 살펴보고, 학우님들과 함께 드론을 조립하고 조종해 봅니다. 프로그래밍에 관심이 있다면 PX4와 Gazebo로 자율비행을 실습하고 ROS 2로 드론을 제어하는 방법도 배울 수 있어요."
   },
   {
     "key": "faq.who.question",
@@ -469,38 +469,38 @@ export const copyFields = [
     "group": "가입 FAQ",
     "type": "text",
     "max": 800,
-    "default": "회비는 학기당 100,000원입니다."
+    "default": "회비는 한 학기에 10만 원입니다. 납부 방법이 궁금하시면 운영진에게 이메일로 문의해 주세요."
   },
   {
     "key": "faq.join.question",
-    "label": "질문 · 어떻게 가입하나요?",
+    "label": "질문 · 가입 신청과 승인 확인은 어떻게 하나요?",
     "group": "가입 FAQ",
     "type": "text",
     "max": 120,
-    "default": "어떻게 가입하나요?"
+    "default": "가입 신청과 승인 확인은 어떻게 하나요?"
   },
   {
     "key": "faq.join.answer",
-    "label": "답변 · 어떻게 가입하나요?",
+    "label": "답변 · 가입 신청과 승인 확인은 어떻게 하나요?",
     "group": "가입 FAQ",
     "type": "text",
     "max": 800,
-    "default": "가입 신청을 누르고 Google 계정으로 로그인한 후 신청서를 제출하세요. 운영진이 신청 내용과 회비 납부를 확인하면 회원 명단에 등록됩니다. 내 계정에서 승인 결과를 확인하세요."
+    "default": "‘가입 신청’을 누르고 Google 계정으로 로그인한 뒤 신청서를 작성해 제출해 주세요.\n운영진이 신청 내용과 회비 납부를 확인하고 승인하면 회원 명단에 자동으로 등록됩니다. 승인 결과나 보완 요청은 ‘내 계정’에서 확인할 수 있어요."
   },
   {
     "key": "faq.meeting.question",
-    "label": "질문 · 모임은 언제 하나요?",
+    "label": "질문 · 정기모임은 언제, 어디서 열리나요?",
     "group": "가입 FAQ",
     "type": "text",
     "max": 120,
-    "default": "모임은 언제 하나요?"
+    "default": "정기모임은 언제, 어디서 열리나요?"
   },
   {
     "key": "faq.meeting.answer",
-    "label": "답변 · 모임은 언제 하나요?",
+    "label": "답변 · 정기모임은 언제, 어디서 열리나요?",
     "group": "가입 FAQ",
     "type": "text",
     "max": 800,
-    "default": "매달 1회 정기모임을 진행합니다. 구체적인 날짜·시간·장소는 카카오톡방에서 공지합니다."
+    "default": "매달 한 번 정기모임을 엽니다. 모임 날짜와 시간, 장소는 동아리 카카오톡방에 공지해요."
   }
 ];

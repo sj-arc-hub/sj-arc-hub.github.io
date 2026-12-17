@@ -1,4 +1,4 @@
-import {copyFields} from './site-copy-schema.js?v=20261215c';
+import {copyFields} from './site-copy-schema.js?v=20261217';
 export {copyFields};
 const definitions=new Map(copyFields.map(field=>[field.key,field]));
 export const defaultCopy=Object.freeze(Object.fromEntries(copyFields.map(field=>[field.key,field.default])));
@@ -28,7 +28,10 @@ export function applyCopy(root,input){
     const key=element.dataset.copy;if(definitions.has(key))element.textContent=values[key];
   }
   for(const element of root.querySelectorAll('[data-copy-link]')){
-    const key=element.dataset.copyLink;if(['url','contact'].includes(definitions.get(key)?.type))element.setAttribute('href',values[key]);
+    const key=element.dataset.copyLink;if(['url','contact'].includes(definitions.get(key)?.type)){
+      element.setAttribute('href',values[key]);
+      if(element.hasAttribute?.('data-contact-label'))element.textContent=values[key].startsWith('mailto:')?values[key].slice(7):'가입 문의 페이지';
+    }
   }
   return values;
 }

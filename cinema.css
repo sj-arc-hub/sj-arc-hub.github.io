@@ -82,7 +82,31 @@
 .cinema #list b{font:14px monospace;color:#48715d}
 .cinema #list button.active{color:#116c41;border-color:currentColor;background:#e9f1df}
 .cinema #join{background:#194b39;color:white;gap:4vw}
-.cinema #join a{margin:22px 14px 0 0}
+.cinema #join .small:before{background:var(--lime)}
+.cinema #join h2{font-size:clamp(38px,4.4vw,80px);letter-spacing:-.055em;text-wrap:balance}
+.cinema #join p{line-height:1.7;opacity:1;text-wrap:pretty}
+.join-facts{margin:26px 0 22px;border-top:1px solid #ffffff4d}
+.join-facts>div{display:grid;grid-template-columns:5em 1fr;gap:12px;line-height:1.65;padding:15px 0;border-bottom:1px solid #ffffff4d}
+.join-facts dt{font-weight:700;color:var(--lime)}
+.join-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px}
+.cinema #join .join-actions a{gap:7px;min-height:44px}
+.join-actions a:not(.pill){text-decoration:underline;text-underline-offset:5px}
+.cinema #join p[data-copy="join.feeNote"]{font-size:16px;margin-top:26px;color:#e7f0eb}
+#faq{padding-inline:clamp(22px,6.5vw,130px);max-width:none;word-break:keep-all;color:var(--ink)}
+#faq h2{font-size:clamp(28px,3.5vw,58px);font-weight:800;letter-spacing:-.055em}
+#faq details{padding:12px 0}
+#faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:clamp(17px,1.55vw,22px)}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary:after{content:'+';font-size:24px;color:#246444}
+#faq details[open] summary:after{content:'−'}
+#faq details[open] summary{color:#246444}
+#faq p{font-size:17px;line-height:1.8;color:#435e54;max-width:46em;overflow-wrap:anywhere}
+#faq a{font-weight:700;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:540px){
+ .cinema #join h2{font-size:clamp(29px,8.6vw,42px)}
+ .join-facts>div{grid-template-columns:4em 1fr}
+ .join-actions{column-gap:16px;font-size:16px}
+}
 .cinema footer{padding:32px var(--g);gap:16px;flex-wrap:wrap}
 .cinema dialog{padding:14px;color:white;background:#0e1819;border:0;width:min(90vw,1100px)}
 .cinema dialog::backdrop{background:#00100ee8}

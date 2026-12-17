@@ -20,6 +20,18 @@ test('editable text is assigned as text, not HTML, and invalid URLs use safe def
   applyCopy(root,{'hero.title':malicious,'links.join':'javascript:alert(1)'});
   assert.equal(text.textContent,malicious);assert.equal(link.href,defaultCopy['links.join']);
 });
+test('FAQ contact follows the editable join link without replacing the button label',()=>{
+  const contact={dataset:{copyLink:'links.join'},hasAttribute:name=>name==='data-contact-label',setAttribute(name,value){this[name]=value;}};
+  const button={...contact,hasAttribute:()=>false,textContent:'이메일로 문의하기'};
+  const root={querySelectorAll:selector=>selector==='[data-copy-link]'?[contact,button]:[]};
+  for(const [href,label] of [['mailto:club@example.org','club@example.org'],['https://example.org/contact','가입 문의 페이지']]){
+    applyCopy(root,{'links.join':href});
+    assert.equal(contact.textContent,label);
+    assert.equal(contact.href,href);
+    assert.equal(button.href,href);
+    assert.equal(button.textContent,'이메일로 문의하기');
+  }
+});
 test('copy API requires revision confirmation and never hides server conflict errors',async()=>{
   let called=false;
   const api=createCopyApi({rpc:async(name,args)=>{called=true;assert.equal(name,'publish_site_copy');assert.equal(args.p_expected_revision,2);return {error:{code:'40001'}};}});

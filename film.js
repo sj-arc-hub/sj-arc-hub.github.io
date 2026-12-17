@@ -1,6 +1,6 @@
 import {library,heroOrder as order,displayOrder,readFilms} from './film-library.js';
 const $=s=>document.querySelector(s),reel=$('#reel'),pause=$('#pause'),dialog=$('.cinema dialog'),player=dialog.querySelector('video'),sim=$('.screen video');
-const slogan=$('.title .slogan');
+for(const slogan of document.querySelectorAll('.title .slogan, #join-heading')){
 function accent(){
  if(slogan.textContent.endsWith('.')&&!slogan.querySelector('span')){
   const dot=document.createElement('span');dot.textContent='.';
@@ -9,6 +9,7 @@ function accent(){
 }
 new MutationObserver(accent).observe(slogan,{childList:true});
 accent();
+}
 const editor=location.search.includes('copy-preview');
 if(editor)$('.curriculum').open=true;
 let current=0,selected=7,manual=editor||matchMedia('(prefers-reduced-motion: reduce)').matches,visible=false;
