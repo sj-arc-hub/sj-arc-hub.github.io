@@ -4,39 +4,72 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <link rel="icon" href="./assets/sjarc-flight-mark.svg" type="image/svg+xml">
   <title>내 계정과 가입 신청 · SJ-ARC</title>
   <link rel="stylesheet" href="./admin.css?v=1213b">
-  <script type="module" src="./admin.js?v=20261215"></script>
-<link rel="stylesheet" href="./site-shell.css?v=1215"><script type="module" src="./site-shell.js?v=1215"></script><link rel="stylesheet" href="./sections.css?v=1215"></head>
+  <script type="module" src="./admin.js?v=20261218c"></script>
+<link rel="stylesheet" href="./site-shell.css?v=1215"><script type="module" src="./site-shell.js?v=1215"></script><link rel="stylesheet" href="./sections.css?v=1218c"></head>
 <body data-page="account">
   <header id="nav"><a href="./SJ-ARC-Home.dc.html">SJ-ARC</a></header>
   <main>
-    <div class="account-intro"><p class="eyebrow">SJ-ARC · ADMIN</p>
-    <h1>내 계정과 가입 신청</h1>
-    <p class="intro">Google 계정으로 로그인하고 동아리 활동과 홈페이지를 관리합니다.</p>
-    </div><div id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있습니다.</div>
+    <div class="club-intro">
+      <div class="club-label">SJ-ARC　 /　 ACCOUNT</div>
+      <h1>내 계정<span>.</span></h1>
+      <p id="account-intro">처음 오셨나요? Google 계정으로 로그인하면 동아리 가입을 신청할 수 있어요.</p>
+    </div>
+    <div id="status" class="status" role="status" aria-live="polite">로그인 상태를 확인하고 있어요.</div>
 
-    <section id="signed-out" class="panel" hidden>
-      <div><h2>Google 로그인</h2>
-      <p>회원 명단에 연결할 Google 계정을 사용해 주세요. 로그인 후 가입 신청서를 작성해 주세요. 신청이 어려우시면 운영진에게 직접 등록을 요청하세요. <a href="mailto:chungh@sjcu.ac.kr">이메일 문의</a></p>
-      <button id="login" type="button" class="primary">Google 계정으로 로그인</button></div>
+    <section id="signed-out" hidden>
+      <div>
+        <h2>로그인하고 시작하세요.</h2>
+        <p>이미 가입하셨다면 신청할 때 사용한 Google 계정으로 로그인해 주세요.</p>
+        <button id="login" type="button" class="primary">Google 계정으로 로그인</button>
+      </div>
+      <div>
+        <h2>동아리 가입 안내</h2>
+        <p>세종사이버대학교 재학생·휴학생·졸업생 모두 환영합니다. 회비는 학기당 10만 원이에요.</p>
+        <p>신청서를 제출하면 운영진이 신청 내용과 회비 납부를 확인해요. 승인 결과는 여기서 확인할 수 있어요.</p>
+        <p>온라인 신청이 어려우시면 <a href="mailto:chungh@sjcu.ac.kr">이메일로 직접 등록을 요청해 주세요.</a></p>
+        <a href="./SJ-ARC-Home.dc.html#faq">가입 전 자주 묻는 질문　→</a>
+      </div>
     </section>
 
     <section id="account" class="account" hidden>
       <div><strong id="account-name"></strong><span id="account-role" class="badge"></span></div>
-      <div class="actions"><button id="refresh" type="button">권한·사진 새로고침</button><button id="logout" type="button">로그아웃</button></div>
+      <div class="actions"><button id="refresh" type="button">새로고침</button><button id="logout" type="button">로그아웃</button></div>
     </section>
 
     <section id="pending" class="panel" hidden>
       <h2 id="member-heading">회원 승인을 기다리고 있습니다</h2>
-      <p id="member-description">신청서를 확인하고 있습니다.</p><p class="hint" id="direct-help" hidden>이미 운영진이 명단에 등록한 경우 신청서를 다시 작성하지 않아도 됩니다. 운영진에게 로그인한 이메일을 알려 계정 연결을 요청하세요.</p><div id="application"></div>
-      <div class="actions"><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a><a href="./SJ-ARC-Levels.dc.html">레벨 현황 →</a></div>
+      <p id="member-description">신청서를 확인하고 있습니다.</p><p class="hint" id="direct-help" hidden>이미 운영진이 명단에 등록한 경우 신청서를 다시 작성하지 않아도 됩니다. <a href="mailto:chungh@sjcu.ac.kr">운영진에게 로그인한 이메일을 알려 계정 연결을 요청해 주세요.</a></p><div id="application"></div>
+      <div class="actions"><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a><a href="./SJ-ARC-Levels.dc.html">레벨 현황 →</a><a id="my-posts" href="./SJ-ARC-Board.dc.html?scope=mine#posts">내 글·작성 중 →</a></div>
     </section>
 
-    <section id="management" class="panel" hidden>
-      <h2>홈페이지 콘텐츠</h2>
-      <p>운영진 소개, 회원 명단, 갤러리, 게시글과 승급 심사를 관리합니다.</p>
-      <div class="actions"><a class="primary" href="./edit-home.html">홈페이지 문구 편집 →</a><a href="./manage.html?section=films">홈 영상 교체 →</a><a href="./manage.html">콘텐츠 관리 열기 →</a><a class="primary" href="./manage.html?section=members&amp;add=direct">회원 간편 등록 →</a><a href="./manage.html?section=accounts">가입 신청 심사 →</a><a href="./SJ-ARC-Board.dc.html">게시판·승급자료 →</a></div>
+    <section id="management" hidden>
+      <h2>운영진 바로가기</h2>
+      <div class="account-tools">
+        <div>
+          <h3>회원과 승급</h3>
+          <a href="./manage.html?section=accounts">가입 신청 심사</a>
+          <a href="./manage.html?section=members&amp;add=direct">회원 간편 등록</a>
+          <a href="./manage.html?section=members">회원 명단·레벨</a>
+          <a href="./manage.html?section=reviews">승급 심사</a>
+        </div>
+        <div>
+          <h3>동아리 활동</h3>
+          <a href="./manage.html?section=gallery">갤러리 관리</a>
+          <a href="./manage.html?section=projects">프로젝트 관리</a>
+          <a href="./SJ-ARC-Board.dc.html">게시판·승급자료</a>
+          <a href="./manage.html?section=posts">게시글 관리</a>
+        </div>
+        <div>
+          <h3>홈페이지</h3>
+          <a href="./edit-home.html">홈페이지 문구 편집</a>
+          <a href="./manage.html?section=films">홈 영상 교체</a>
+          <a href="#editor">대표 활동 사진</a>
+          <a href="./manage.html">콘텐츠 관리 열기</a>
+        </div>
+      </div>
     </section>
 
     <section id="editor" class="panel" hidden>

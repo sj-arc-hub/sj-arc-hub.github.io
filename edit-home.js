@@ -1,5 +1,5 @@
 import {nav} from './site-shell.js?v=1215';
-import {copyFields,normalizeCopy,createCopyApi,copyError} from './site-copy.js?v=20261217';
+import {copyFields,normalizeCopy,createCopyApi,copyError} from './site-copy.js?v=20261218c';
 const el=id=>document.getElementById(id);
 let api,client,site,saved,dirty=false,busy=false,accountId=null,authVersion=0;
 const inputs=new Map();

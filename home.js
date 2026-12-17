@@ -1,5 +1,5 @@
 import {nav} from './site-shell.js?v=1215';
-import {applyCopy,createCopyApi} from './site-copy.js?v=20261217';
+import {applyCopy,createCopyApi} from './site-copy.js?v=20261218c';
 import('./home-community.js?v=20261214').catch(()=>{});
 const isPreview=new URLSearchParams(location.search).get('copy-preview')==='1'&&window.parent!==window;
 if(!isPreview)try{

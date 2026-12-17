@@ -1,3 +1,4 @@
+import {trackText,searchPostTitles,trackLabel,trackKey,trackOptions} from './track-labels.js';
 import {clubIntro} from './club-intro.js';
 import {nav} from './site-shell.js?v=1215';
 import {albumId as filmAlbum} from './film-library.js';
@@ -41,26 +42,26 @@ async function team() {
 }
 function tracks(){
   return `<div class="tracks">${Object.entries(levels).map(([track,stages])=>`
-    <section><h2>${track} 트랙</h2>
+    <section><h2>${trackLabel(track)} 트랙</h2>
       <ol>${stages.map((name,i)=>`<li><span>LV${i+1}</span> ${name}</li>`).join('')}</ol>
     </section>`).join('')}</div>`;
 }
 function memberRow(m){
   const progress=levels[m.track].map((_,i)=>`<span class="${i<m.level?'filled':''}"></span>`).join('');
   return `<tr>
-    <td>${esc(m.name)}</td><td><span class="level-track">${esc(m.track)}</span></td>
+    <td>${esc(m.name)}</td><td><span class="level-track">${esc(trackLabel(m.track))}</span></td>
     <td><span class="level-name">${esc(levelLabel(m.track,m.level))}</span><div class="steps" aria-hidden="true">${progress}</div></td>
     <td>${esc(m.score)}점</td><td>${esc(m.promoted_on||'—')}</td>
   </tr>`;
 }
 async function directory() {
-  const track=params.get('track')||'',q=(params.get('q')||'').trim(),offset=Math.max(0,Number(params.get('page'))||0)*50;
+  const track=trackKey(params.get('track')||''),q=(params.get('q')||'').trim(),offset=Math.max(0,Number(params.get('page'))||0)*50;
   let query=client.from('member_directory').select('*',{count:'exact'}).order('level',{ascending:false}).order('name').order('id').range(offset,offset+49);
   if(track)query=query.eq('track',track);
   if(q)query=query.ilike('name',`%${q}%`);
   const {data,error,count}=await query;if(error)throw error;
   const filtered=!!(track||q);
-  view.innerHTML=clubIntro('LEVELS','레벨 현황','운영·개발 트랙별로 학우님들의 현재 레벨과 승급 기록을 확인해 보세요.',
+  view.innerHTML=clubIntro('LEVELS','레벨 현황','운용·개발 트랙별로 학우님들의 현재 레벨과 승급 기록을 확인해 보세요.',
     '<a href="#promotion">승급 신청 방법　↓</a>'+manager('members'))+
     tracks()+
     `<section class="directory" id="members">
@@ -69,7 +70,7 @@ async function directory() {
       </div>
       <form class="toolbar" method="get" action="#members">
         ${field('q','이름 검색',q,'type="search" maxlength="80" placeholder="학우님 이름을 입력하세요"')}
-        ${select('track','트랙',[['','전체'],...Object.keys(levels)],track)}
+        ${select('track','트랙',[['','전체'],...trackOptions],track)}
         <button type="submit">검색</button>
       </form>
       ${data.length?`<div class="table-wrap"><table aria-label="회원별 레벨과 승급 기록"><thead><tr><th>이름</th><th>트랙</th><th>현재 레벨</th><th>누적 점수</th><th>최근 승급</th></tr></thead>
@@ -95,7 +96,7 @@ function albumLink(album) {
     <div class="album-frame">${cover?mediaView(cover,true):'<div class="no-photo">사진과 영상을 준비하고 있어요.</div>'}</div>
     <div class="album-meta">${esc(album.category)}<time datetime="${esc(album.event_date)}">${esc(album.event_date.replaceAll('-','.'))}</time></div>
     <h2>${esc(album.title)}</h2>
-    ${album.description?`<p>${esc(album.description)}</p>`:''}
+    ${album.description?`<p>${esc(trackText(album.description))}</p>`:''}
   </a></article>`;
 }
 async function gallery() {
@@ -108,7 +109,7 @@ async function gallery() {
       <div class="club-tools"><a href="./SJ-ARC-Gallery.dc.html${back.size?'?'+esc(back.toString()):''}#albums">← 앨범 목록</a>${manager('gallery')}</div>
       <div class="club-label">${esc(album.category)}　 /　 ${esc(album.event_date.replaceAll('-','.'))}</div>
       <h1>${esc(album.title)}</h1>
-      ${album.description?`<p>${esc(album.description)}</p>`:''}
+      ${album.description?`<p>${esc(trackText(album.description))}</p>`:''}
     </div>`+(photos.length?`<div class="album-media">${photos.map(p=>`<figure>${mediaView(p)}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>`:empty('사진과 영상을 준비하고 있어요.'));
     enablePhotoViewer();
     return;
@@ -173,19 +174,62 @@ function enablePhotoViewer(){
   });
 }
 
+function boardFilters(){
+  const filters=new URLSearchParams();
+  for(const key of ['scope','category','q','page'])if(params.get(key))filters.set(key,params.get(key));
+  return filters;
+}
+function postRow(p){
+  const url=boardFilters();
+  url.set('id',p.id);
+  return `<a class="post-row" href="?${esc(url.toString())}">
+    <span class="tag">${esc(p.category)}</span>
+    ${p.pinned?'<span class="tag pin">고정</span>':''}
+    ${p.state!=='published'?`<span class="tag">${esc(statuses[p.state])}</span>`:''}
+    <h2>${esc(trackText(p.title))}</h2>
+    <span class="small muted">${esc(p.author_name)} · ${esc(p.created_at.slice(0,10))}</span>
+  </a>`;
+}
 async function board() {
   if(id)return detail();
-  const cat=params.get('category')||'',scope=params.get('scope')||'public',q=params.get('q')||'',offset=Math.max(0,Number(params.get('page'))||0)*24;
+  const cat=params.get('category')||'',q=(params.get('q')||'').trim(),offset=Math.max(0,Number(params.get('page'))||0)*24;
+  const scope=account.user&&['mine','archived'].includes(params.get('scope'))?params.get('scope'):'public';
   let query=client.from('community_posts').select('id,title,category,author_name,state,pinned,created_at',{count:'exact'}).order('pinned',{ascending:false}).order('created_at',{ascending:false}).range(offset,offset+23);
-  if(scope==='mine'&&account.user)query=query.eq('author_id',account.user.id).neq('state','archived');
-  else if(scope==='archived'&&account.user)query=query.eq('author_id',account.user.id).eq('state','archived');
+  if(scope==='mine')query=query.eq('author_id',account.user.id).neq('state','archived');
+  else if(scope==='archived')query=query.eq('author_id',account.user.id).eq('state','archived');
   else query=query.eq('state','published');
-  if(cat)query=query.eq('category',cat);if(q)query=query.ilike('title',`%${q}%`);
+  if(cat)query=query.eq('category',cat);
+  if(q)query=searchPostTitles(query,q);
   const {data,error,count}=await query;if(error)throw error;
-  view.innerHTML=heading('게시판 · 승급자료','활동과 배움을 기록하고 함께 나눕니다.',account.canWrite?'<button class="primary" data-action="new-post">글 작성</button>':'<a class="primary" href="./admin.html">Google 로그인·회원 승인</a>')+
-    `<nav class="tabs"><a href="?" ${scope==='public'?'aria-current="page"':''}>공개 게시판</a>${account.user?`<a href="?scope=mine" ${scope==='mine'?'aria-current="page"':''}>내 글·작성 중</a><a href="?scope=archived" ${scope==='archived'?'aria-current="page"':''}>내 보관함</a>`:''}</nav>`+
-    `<form class="toolbar" method="get"><input type="hidden" name="scope" value="${esc(scope)}">${select('category','분류',[['','전체'],...categories],cat)}${field('q','제목 검색',q,'type="search" maxlength="150"')}<button type="submit">검색</button></form>`+
-    (data.length?`<div class="post-list">${data.map(p=>`<a class="post-row" href="?id=${p.id}"><span class="tag">${esc(p.category)}</span>${p.pinned?'<span class="tag pin">고정</span>':''}${p.state!=='published'?`<span class="tag">${esc(statuses[p.state])}</span>`:''}<h2>${esc(p.title)}</h2><span class="small muted">${esc(p.author_name)} · ${esc(p.created_at.slice(0,10))}</span></a>`).join('')}</div>`:empty('아직 등록된 글이 없습니다.'))+pager(count);
+  const tabs=[['public','공개 게시판'],['mine','내 글·작성 중'],['archived','내 보관함']];
+  const action=account.canWrite?'<button class="primary" data-action="new-post">글 작성</button>':
+    `<a class="primary" href="./admin.html">${account.user?'가입 상태 확인':'로그인·가입 신청'}</a>`;
+  const publicRequests=scope==='public'&&cat==='승급자료';
+  const earlierRecords=scope==='public'&&cat==='자료'&&q==='승급자료';
+  const blank=publicRequests&&!q&&!count?'아직 이 분류에 공개된 승급 신청 글이 없어요.':cat||q?'조건에 맞는 글이 없어요. 다른 분류나 검색어로 찾아보세요.':
+    scope==='archived'?'보관한 글이 없어요.':scope==='mine'?'아직 작성한 글이 없어요.':'아직 공개된 글이 없어요.';
+  view.innerHTML=clubIntro('BOARD','게시판','드론을 만들다 궁금한 점이 생겼나요? 학우님들과 질문도 나누고 실습 자료도 공유해 보세요.',
+    '<a href="?category=승급자료#posts">승급자료 보기　↓</a>')+
+    `<section id="posts">
+      <div class="board-head">
+        <nav class="tabs" aria-label="게시글 보기">${tabs.slice(0,account.user?3:1).map(([key,label])=>
+          `<a href="?scope=${key}#posts" ${scope===key?'aria-current="page"':''}>${label}</a>`).join('')}</nav>
+        ${action}
+      </div>
+      ${cat==='승급자료'?`<div class="board-guide"><p>발표 자료나 실습 기록을 올려 다음 레벨에 도전해 보세요. 심사를 요청하면 글과 첨부파일이 공개돼요.</p><a href="./SJ-ARC-Levels.dc.html#promotion">승급 신청 방법 →</a>
+        ${publicRequests?'<a href="?category=자료&amp;q=승급자료#posts">일반 자료로 올린 승급 기록 보기 →</a>':''}</div>`:''}
+      ${earlierRecords?'<div class="board-guide"><p>일반 자료로 공유한 활동 기록이에요. 심사를 신청하려면 글을 쓸 때 ‘승급자료’를 선택해 주세요.</p><a href="?category=승급자료#posts">승급자료로 돌아가기 →</a></div>':''}
+      <form class="toolbar" method="get" action="#posts">
+        <input type="hidden" name="scope" value="${scope}">
+        ${select('category','분류',[['','전체'],...categories],cat)}
+        ${field('q','제목 검색',q,'type="search" maxlength="150" placeholder="제목을 입력하세요"')}
+        <button type="submit">검색</button>
+      </form>
+      <div class="board-count"><strong>${esc(q?'검색 결과':cat||'전체 글')} ${count}건</strong>${cat||q?`<a href="?scope=${scope}#posts">검색 초기화 ↺</a>`:''}</div>
+      ${data.length?`<div class="post-list">${data.map(postRow).join('')}</div>`:empty(blank)}
+      ${pager(count,24,'#posts')}
+    </section>`;
+  if(location.hash==='#posts')document.getElementById('posts').scrollIntoView();
 }
 async function detail() {
   post=await result(client.from('community_posts').select('*').eq('id',id).single());
@@ -200,8 +244,9 @@ async function detail() {
   const owns=account.canWrite&&(account.admin||post.author_id===account.user?.id);
   const locked=['submitted','approved'].includes(request?.status);
   const fileList=files.length?`<div class="file-list">${files.map(f=>`<div><button data-action="file" data-id="${f.id}">${esc(f.filename)} · ${Math.ceil(f.size_bytes/1024)}KB</button>${owns&&post.state==='draft'&&!locked?` <button class="danger" data-action="remove-file" data-id="${f.id}">첨부 해제</button>`:''}</div>`).join('')}</div>`:empty('첨부파일이 없습니다.');
-  const requestInfo=request?`<div class="panel"><div class="review-meta"><span class="tag">${esc(statuses[request.status])}</span><span>${esc(request.track)} · LV${request.from_level} → LV${request.target_level}</span><span>${esc(request.evidence_kind)}</span></div>${reviews.map(r=>`<div class="history"><strong>${esc(statuses[r.decision])} · ${esc(r.created_at.slice(0,10))}</strong><p class="body-text">${esc(r.comment)}</p><details><summary>심사 당시 제출 내용</summary><p><strong>${esc(r.snapshot?.post?.title||'')}</strong></p><p class="body-text">${esc(r.snapshot?.post?.body||'')}</p>${external(r.snapshot?.post?.link,'당시 자료 링크')}<p class="small">첨부: ${esc((r.snapshot?.files||[]).map(x=>x.filename).join(', ')||'없음')}</p></details></div>`).join('')}</div>`:'';
-  view.innerHTML=`<article class="article"><a href="./SJ-ARC-Board.dc.html">← 게시판</a><div class="state-line"><span class="tag">${esc(post.category)}</span><span class="tag">${esc(statuses[post.state])}</span></div><h1>${esc(post.title)}</h1><p class="small muted">${esc(post.author_name)} · ${esc(post.created_at.slice(0,10))}</p>${requestInfo}`+
+  const requestInfo=request?`<div class="panel"><div class="review-meta"><span class="tag">${esc(statuses[request.status])}</span><span>${esc(trackLabel(request.track))} · LV${request.from_level} → LV${request.target_level}</span><span>${esc(request.evidence_kind)}</span></div>${reviews.map(r=>`<div class="history"><strong>${esc(statuses[r.decision])} · ${esc(r.created_at.slice(0,10))}</strong><p class="body-text">${esc(r.comment)}</p><details><summary>심사 당시 제출 내용</summary><p><strong>${esc(r.snapshot?.post?.title||'')}</strong></p><p class="body-text">${esc(r.snapshot?.post?.body||'')}</p>${external(r.snapshot?.post?.link,'당시 자료 링크')}<p class="small">첨부: ${esc((r.snapshot?.files||[]).map(x=>x.filename).join(', ')||'없음')}</p></details></div>`).join('')}</div>`:'';
+  document.title=trackText(post.title)+' · 게시판 · SJ-ARC';
+  view.innerHTML=`<article class="article"><a class="board-back" href="./SJ-ARC-Board.dc.html?${esc(boardFilters().toString())}#posts">← 게시판 목록</a><div class="state-line"><span class="tag">${esc(post.category)}</span><span class="tag">${esc(statuses[post.state])}</span></div><h1>${esc(trackText(post.title))}</h1><p class="small muted">${esc(post.author_name)} · ${esc(post.created_at.slice(0,10))}</p>${requestInfo}`+
     (owns&&post.state==='draft'&&!locked?`<form id="edit-post" class="editor-form">${field('title','제목',post.title,'required maxlength="150"')}${area('body','활동 내용',post.body,'required minlength="10" maxlength="30000"')}${field('link','자료·유튜브 링크',post.link,'type="url" maxlength="2048"')}<button type="submit">본문 저장</button></form><section class="panel"><h2>첨부자료</h2>${fileList}<form id="attach"><label>파일 추가<input type="file" name="file" required accept=".pdf,.docx,.pptx,.xlsx,.txt,.zip,.jpg,.jpeg,.png,.webp"></label><p class="small muted">파일당 최대 25MB, 최대 10개. 영상은 유튜브 링크를 사용하세요.</p><button type="submit">파일 첨부</button></form></section><p class="readonly-note">공개하면 본문·자료 링크·첨부파일을 방문자 누구나 볼 수 있습니다. ${request?'제출 후에는 심사가 끝날 때까지 내용을 수정할 수 없습니다.':''}</p><div class="actions"><button class="primary" data-action="publish">${request?'승급자료 공개·심사 요청':'게시글 공개'}</button><button data-action="archive">작성 취소·보관</button></div>`:
       `<div class="body-text">${esc(post.body)}</div>${post.link?`<p>${external(post.link,'자료·영상 열기 ↗')}</p>`:''}<h2>첨부자료</h2>${fileList}<div class="actions">${owns&&!locked?`<button data-action="unpublish">작성 중으로 돌려 수정</button>${post.state!=='archived'?'<button data-action="archive">보관하기</button>':''}`:''}${account.admin?'<button data-action="pin">상단 고정 전환</button>':''}</div>`)+
     (account.admin&&request?.status==='submitted'?`<section class="panel"><h2>승급 심사</h2><p>자료를 확인한 뒤 승인하면 회원 레벨이 LV${request.target_level}로 변경됩니다.</p><form id="review">${area('comment','심사 의견','','required minlength="2" maxlength="2000"')}${select('decision','심사 결과',[['approved','승급 승인'],['rejected','보완 요청']],'rejected')}<button class="primary" type="submit">심사 결과 저장</button></form></section>`:'')+'</article>';
@@ -224,11 +269,21 @@ view.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');if(!button)return;
   const action=button.dataset.action;
   if(action==='new-post') {
-    modal('글 작성',select('category','분류',categories.filter(c=>account.admin||c!=='공지'),params.get('category')||'자료')+field('title','제목','','required maxlength="150"')+area('body','활동 내용','','required minlength="10" maxlength="30000"')+field('link','자료·유튜브 링크','','type="url" maxlength="2048"')+select('kind','승급자료인 경우: 근거 유형',['세미나 발표','자료 문서화','영상 발표'])+`<p class="readonly-note">먼저 작성 중 상태로 저장합니다. 이후 파일을 첨부하고 공개할 수 있습니다. 승급 신청은 회원 명단에 연결된 계정으로 다음 레벨에 한해 가능합니다.</p>`,async d=>{
+    modal('글 작성',select('category','분류',categories.filter(c=>account.admin||c!=='공지'),!account.admin&&params.get('category')==='공지'?'자료':params.get('category')||'자료')+field('title','제목','','required maxlength="150"')+area('body','활동 내용','','required minlength="10" maxlength="30000"')+field('link','자료·유튜브 링크','','type="url" maxlength="2048"')+select('kind','승급자료 유형',['세미나 발표','자료 문서화','영상 발표'])+`<p class="readonly-note">먼저 초안을 저장한 다음 파일을 첨부하고 공개할 수 있어요.</p><p id="promotion-note" class="readonly-note">회원 명단에 연결된 계정으로 현재 트랙의 다음 레벨을 신청할 수 있어요. 파일이나 링크를 하나 이상 첨부해 주세요. 심사를 요청하면 본문과 첨부자료가 모두에게 공개됩니다.</p>`,async d=>{
       const created=await rpc('cm_create_post',{p_category:d.get('category'),p_title:d.get('title').trim(),p_body:d.get('body'),p_link:d.get('link').trim(),p_kind:d.get('kind')});
       // Let the save task finish before navigation so its unload guard is released.
       setTimeout(()=>{location.href=`./SJ-ARC-Board.dc.html?id=${created.id}`;},0);
-    });return;
+    });
+    const form=document.getElementById('dialog-form');
+    const updateKind=()=>{
+      const hide=form.elements.category.value!=='승급자료';
+      form.elements.kind.closest('label').hidden=hide;
+      form.querySelector('#promotion-note').hidden=hide;
+    };
+    form.elements.category.addEventListener('change',updateKind);
+    form.querySelector('button[type="submit"]').textContent='초안 저장';
+    updateKind();
+    return;
   }
   if(action==='file')return task(async()=>{await downloadFile([...files,...reviews.flatMap(r=>r.snapshot?.files||[])].find(f=>f.id===button.dataset.id));message('다운로드 링크를 열었습니다.');});
   if(action==='remove-file')return task(async()=>{post=await rpc('cm_remove_file',{p_post:post.id,p_revision:post.revision,p_file:button.dataset.id});await detail();message('첨부 연결을 해제했습니다.');});

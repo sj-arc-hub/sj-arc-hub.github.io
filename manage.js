@@ -1,8 +1,9 @@
+import {trackText,trackLabel,trackKey,trackOptions} from './track-labels.js';
 import {nav} from './site-shell.js?v=1215';
 import {filmManagement,filmForm} from './manage-films.js';
 import {albumId as filmAlbum} from './film-library.js';
-import {directMember} from './direct-member.js';
-import {queue,review} from './review-applications.js';
+import {directMember} from './direct-member.js?v=1218c';
+import {queue,review} from './review-applications.js?v=1218c';
 import {mediaView} from './gallery-view.js?v=20261213';
 import {youtubeId} from './gallery-media.js';
 import {prepareVideo} from './video-upload.js';
@@ -26,7 +27,7 @@ async function load() {
   } else if(section==='members') {
     [members,accounts]=await Promise.all([result(client.from('club_members').select('*').order('name')),rpc('cm_accounts',{})]);
     frame(toolbar('회원 명단·레벨','direct','회원 간편 등록')+`<p class="small muted">이름·트랙·레벨·점수·최근 승급일은 공개됩니다. 내부 메모와 Google 계정은 방문자에게 공개하지 않습니다.</p><p>신규 회원은 간편 등록을 이용하세요. 기존 레벨과 근거를 입력하려면 회원 직접 등록을 선택하세요.</p><div class="actions"><button data-action="member">회원 직접 등록</button><a href="?section=accounts">Google 계정 연결 및 승인 →</a></div><details><summary>일괄 등록·이전 기록</summary><div class="actions"><button data-action="import-members">명단 일괄 등록</button><button data-action="legacy-backup">이 브라우저의 이전 기록 내려받기</button></div></details>`+
-      table(['이름','운영/개발·레벨','근거','계정 연결','활동','관리'],members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.track)}<br>${esc(levelLabel(m.track,m.level))}</td><td style="min-width:180px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.note||'—')}</td><td>${m.user_id?'연결됨':'미연결'}</td><td>${m.active?'활동 중':'비활동'}</td><td><div class="actions">${editButton('member',m.id)}${editButton('history',m.id,'변경 이력')}</div></td></tr>`)));
+      table(['이름','운용/개발·레벨','근거','계정 연결','활동','관리'],members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(trackLabel(m.track))}<br>${esc(levelLabel(m.track,m.level))}</td><td style="min-width:180px;max-width:320px;white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.note||'—')}</td><td>${m.user_id?'연결됨':'미연결'}</td><td>${m.active?'활동 중':'비활동'}</td><td><div class="actions">${editButton('member',m.id)}${editButton('history',m.id,'변경 이력')}</div></td></tr>`)));
   } else if(section==='accounts') {
     [members,accounts]=await Promise.all([result(client.from('club_members').select('*').order('name')),rpc('cm_accounts',{})]);
     frame('<div class="actions"><a class="primary" href="?section=members&amp;add=direct">회원 간편 등록</a> Google 로그인 없이 명단에 추가</div>'+await queue(accounts)+`<h2>계정 및 권한 관리</h2><p>신규 회원은 위 신청서에서 심사하세요. 기존 회원의 명단 연결과 운영진 지정은 아래에서 관리합니다.</p>`+table(['계정','이름','현재 권한','관리'],accounts.map(a=>`<tr><td>${esc(a.email)}</td><td>${esc(a.display_name)}</td><td>${esc({pending:'승인 대기',member:'동아리원',admin:'운영진'}[a.role])}</td><td>${a.id===account.user.id?'내 운영진 계정':editButton('account',a.id,'승인·권한 변경')}</td></tr>`)));
@@ -42,11 +43,11 @@ async function load() {
   } else if(section==='reviews') {
     requests=await result(client.from('promotion_requests').select('*,community_posts(title,author_name)').order('submitted_at',{ascending:false,nullsFirst:false}));
     frame(`<h2>승급 신청·심사 이력</h2><p>심사 대기 자료를 열어 근거를 확인한 뒤 승인 또는 보완 요청을 남깁니다. 본인의 신청은 다른 운영진이 심사합니다.</p>`+
-      table(['신청자·자료','목표 레벨','상태','신청일','확인'],requests.filter(r=>r.status!=='draft').map(r=>`<tr><td>${esc(r.community_posts?.author_name)}<br>${esc(r.community_posts?.title)}</td><td>${esc(r.track)} · LV${r.from_level} → LV${r.target_level}</td><td><span class="tag">${esc(statuses[r.status])}</span></td><td>${esc(r.submitted_at?.slice(0,10))}</td><td><a href="./SJ-ARC-Board.dc.html?id=${r.post_id}">자료·심사 열기</a></td></tr>`)));
+      table(['신청자·자료','목표 레벨','상태','신청일','확인'],requests.filter(r=>r.status!=='draft').map(r=>`<tr><td>${esc(r.community_posts?.author_name)}<br>${esc(trackText(r.community_posts?.title))}</td><td>${esc(trackLabel(r.track))} · LV${r.from_level} → LV${r.target_level}</td><td><span class="tag">${esc(statuses[r.status])}</span></td><td>${esc(r.submitted_at?.slice(0,10))}</td><td><a href="./SJ-ARC-Board.dc.html?id=${r.post_id}">자료·심사 열기</a></td></tr>`)));
   } else if(section==='posts') {
     posts=await result(client.from('community_posts').select('id,title,author_name,category,state,created_at').order('created_at',{ascending:false}).limit(500));
     frame(`<h2>게시글 관리</h2><p>작성 중·공개·보관된 글을 확인합니다. 글을 열어 수정·보관하거나 상단 고정을 설정할 수 있습니다.</p><p><a href="./SJ-ARC-Board.dc.html">게시판에서 새 글 작성 →</a></p>`+
-      table(['제목','분류','작성자','상태','관리'],posts.map(p=>`<tr><td>${esc(p.title)}</td><td>${esc(p.category)}</td><td>${esc(p.author_name)}</td><td>${esc(statuses[p.state])}</td><td><a href="./SJ-ARC-Board.dc.html?id=${p.id}">열기</a></td></tr>`)));
+      table(['제목','분류','작성자','상태','관리'],posts.map(p=>`<tr><td>${esc(trackText(p.title))}</td><td>${esc(p.category)}</td><td>${esc(p.author_name)}</td><td>${esc(statuses[p.state])}</td><td><a href="./SJ-ARC-Board.dc.html?id=${p.id}">열기</a></td></tr>`)));
   } else fail('올바른 관리 메뉴를 선택해 주세요.');
 }
 async function saved(text='저장했습니다.') {await load();message(text);}
@@ -66,7 +67,7 @@ function memberForm(id) {
   modal(m?'회원 정보 수정':'회원 직접 등록',`
     <div class="form-grid">
       <div class="wide">${field('name','이름',m?.name,'required maxlength="80" placeholder="이름 입력"')}</div>
-      ${select('track','운영 / 개발',['운영','개발'],track)}
+      ${select('track','운용 / 개발',trackOptions,track)}
       ${select('level','레벨',levelOptions(track),m?.level||1)}
       <div class="wide">${area('note','근거',m?.note,'required minlength="2" maxlength="2000" placeholder="예: 신규 가입 / 비행 실습 완료 / 세미나 발표 및 자료 링크"')}</div>
     </div>
@@ -96,7 +97,7 @@ function memberForm(id) {
 
 function accountForm(id) {
   const a=accounts.find(x=>x.id===id),linked=members.find(m=>m.user_id===id);
-  modal('회원 승인·권한 변경',`<p>${esc(a.email)}</p>${select('role','권한',[['member','동아리원 승인'],['admin','운영진 지정'],['pending','승인 대기로 변경']],a.role==='admin'?'admin':'member')}${select('member','연결할 회원 명단',[['','선택해 주세요'],...members.filter(m=>m.active&&(!m.user_id||m.user_id===id)).map(m=>[m.id,`${m.name} · ${m.track}`])],linked?.id||'')}<p class="small muted">명단에 없다면 먼저 ‘명단·레벨’에서 등록하세요. 운영진으로 지정하면 전체 콘텐츠·회원 권한·승급 심사를 관리할 수 있습니다.</p>`,async d=>{
+  modal('회원 승인·권한 변경',`<p>${esc(a.email)}</p>${select('role','권한',[['member','동아리원 승인'],['admin','운영진 지정'],['pending','승인 대기로 변경']],a.role==='admin'?'admin':'member')}${select('member','연결할 회원 명단',[['','선택해 주세요'],...members.filter(m=>m.active&&(!m.user_id||m.user_id===id)).map(m=>[m.id,`${m.name} · ${trackLabel(m.track)}`])],linked?.id||'')}<p class="small muted">명단에 없다면 먼저 ‘명단·레벨’에서 등록하세요. 운영진으로 지정하면 전체 콘텐츠·회원 권한·승급 심사를 관리할 수 있습니다.</p>`,async d=>{
     if(d.get('role')==='admin'&&!confirm(`${a.email} 계정에 전체 홈페이지 관리와 승급 심사 권한을 부여하시겠습니까?`))fail('운영진 지정을 취소했습니다.');
     await rpc('cm_manage_account',{p_user:id,p_role:d.get('role'),p_member:d.get('member')||null,p_expected_role:a.role});await saved('회원 권한을 반영했습니다. 해당 회원은 페이지를 새로고침하면 됩니다.');
   });
@@ -162,15 +163,15 @@ view.addEventListener('click',event=>{
   }
   if(action==='history')return task(async()=>{
     const events=await result(client.from('member_events').select('*').eq('member_id',id).order('created_at',{ascending:false}).limit(100));
-    const dialog=document.getElementById('dialog');dialog.innerHTML=`<div class="dialog-head"><h2>회원 변경 이력</h2><button id="close-history">닫기</button></div>${events.map(e=>`<div class="history"><strong>${esc(e.reason)}</strong><p>${esc(e.created_at.slice(0,19).replace('T',' '))}</p><p>${e.before_value?`${esc(e.before_value.track)} LV${e.before_value.level} · ${e.before_value.score}점 → `:'신규 등록 → '}${esc(e.after_value.track)} LV${e.after_value.level} · ${e.after_value.score}점</p></div>`).join('')}`;dialog.querySelector('button').onclick=()=>dialog.close();dialog.showModal();message('변경 이력을 불러왔습니다.');
+    const dialog=document.getElementById('dialog');dialog.innerHTML=`<div class="dialog-head"><h2>회원 변경 이력</h2><button id="close-history">닫기</button></div>${events.map(e=>`<div class="history"><strong>${esc(e.reason)}</strong><p>${esc(e.created_at.slice(0,19).replace('T',' '))}</p><p>${e.before_value?`${esc(trackLabel(e.before_value.track))} LV${e.before_value.level} · ${e.before_value.score}점 → `:'신규 등록 → '}${esc(trackLabel(e.after_value.track))} LV${e.after_value.level} · ${e.after_value.score}점</p></div>`).join('')}`;dialog.querySelector('button').onclick=()=>dialog.close();dialog.showModal();message('변경 이력을 불러왔습니다.');
   });
   if(action==='legacy-backup') {
     const data={};for(const key of ['sjarc.students.v1','sjarc.albums.v1','sjarc.posts.v1']){try{data[key]=JSON.parse(localStorage.getItem(key)||'null');}catch{data[key]=localStorage.getItem(key);}}
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='sjarc-previous-browser-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);message('이 브라우저에 남아 있는 이전 기록을 내려받았습니다. 기존 기록은 삭제하지 않았습니다.');return;
   }
   if(action==='import-members') {
-    modal('명단 일괄 등록',`<p>엑셀에서 아래 순서로 열을 복사해 붙여넣으세요. 첫 줄부터 회원 데이터만 넣습니다.</p><p class="small">이름 / 트랙(운영·개발) / 레벨 / 점수</p>${area('rows','회원 명단','','required placeholder="홍길동\t운영\t1\t0"')}<p class="small muted">최대 200명. 중복 이름·트랙이나 잘못된 값이 있으면 전체 등록을 멈춥니다. 계정 연결은 등록 후 진행합니다.</p>`,async d=>{
-      const rows=d.get('rows').trim().split(/\r?\n/).filter(Boolean).map(line=>{const [name,track,level,score,...extra]=line.split('\t');if(extra.length)fail('열은 이름·트랙·레벨·점수 4개만 넣어 주세요.');return {name:name?.trim(),track:track?.trim(),level:Number(level),score:Number(score||0)};});
+    modal('명단 일괄 등록',`<p>엑셀에서 아래 순서로 열을 복사해 붙여넣으세요. 첫 줄부터 회원 데이터만 넣습니다.</p><p class="small">이름 / 트랙(운용·개발) / 레벨 / 점수</p>${area('rows','회원 명단','','required placeholder="홍길동\t운용\t1\t0"')}<p class="small muted">최대 200명. 중복 이름·트랙이나 잘못된 값이 있으면 전체 등록을 멈춥니다. 계정 연결은 등록 후 진행합니다.</p>`,async d=>{
+      const rows=d.get('rows').trim().split(/\r?\n/).filter(Boolean).map(line=>{const [name,track,level,score,...extra]=line.split('\t');if(extra.length)fail('열은 이름·트랙·레벨·점수 4개만 넣어 주세요.');return {name:name?.trim(),track:trackKey(track?.trim()),level:Number(level),score:Number(score||0)};});
       await rpc('cm_import_members',{p_rows:rows});await saved(`${rows.length}명을 등록했습니다.`);
     });
   }

@@ -1,14 +1,16 @@
 import {nav} from './site-shell.js?v=1215';
-import {application} from './application.js';
+import {application} from './application.js?v=1218c';
 import { readableError } from './site-api.js';
 import { preparePhoto } from './image-upload.js';
 
 const el = id => document.getElementById(id);
 let client, site, settings, selected, previewUrl, busy = false, selectionVersion = 0, accountVersion = 0;
 let sessionUserId = null;
+const guestIntro = el('account-intro').textContent;
 const roles = { pending: '승인 대기', member: '동아리원', admin: '운영진' };
 
 function status(message, error = false) {
+  el('status').hidden = !message;
   el('status').textContent = message;
   el('status').classList.toggle('error', error);
 }
@@ -49,6 +51,7 @@ async function refreshAccount() {
   if (busy) return;
   const version = ++accountVersion;
   nav();
+  status('계정 정보를 확인하고 있어요.');
   el('editor').hidden = true;
   el('management').hidden = true;
   el('pending').hidden = true;
@@ -63,7 +66,8 @@ async function refreshAccount() {
     if (!session) {
       settings = null; selected = null; releasePreview();
       el('signed-out').hidden = false;
-      status('Google 계정으로 로그인해 주세요.');
+      el('account-intro').textContent = guestIntro;
+      status('');
       return;
     }
     el('account-name').textContent = session.user.email || '로그인한 계정';
@@ -71,6 +75,12 @@ async function refreshAccount() {
     const profile = await site.profile(session.user.id);
     if (version !== accountVersion) return;
     el('account-role').textContent = roles[profile.role] || '권한 확인 필요';
+    el('account-intro').textContent = ({
+      pending:'가입 신청서를 작성하거나 운영진의 검토 결과를 확인해 보세요.',
+      member:'내가 쓴 글을 찾아보고 다음 레벨에 도전해 보세요.',
+      admin:'가입 신청과 승급자료를 검토하고, 동아리 소식을 올려 보세요.'
+    })[profile.role] || guestIntro;
+    el('my-posts').hidden = profile.role !== 'member';
     if (profile.role !== 'admin') {
       settings = null; selected = null; releasePreview();
       el('pending').hidden = false;
@@ -78,7 +88,7 @@ async function refreshAccount() {
       el('member-description').textContent = profile.role === 'member' ? '게시판에서 글을 작성하고, 자료를 첨부해 승급 심사를 요청할 수 있습니다.' : '재학생·휴학생·졸업생 모두 신청할 수 있습니다.';
       el('direct-help').hidden=profile.role!=='pending';
       if(profile.role==='pending'){const root=document.createElement('div');el('application').append(root);await application(client,session.user,root);if(version!==accountVersion)return;}
-      status(profile.role==='pending'?'가입 신청과 심사 결과를 아래에서 확인하세요.':'로그인했습니다. 아래에서 게시판과 레벨 현황을 열 수 있습니다.');
+      status('');
       return;
     }
     nav('account',{admin:true});
@@ -90,7 +100,7 @@ async function refreshAccount() {
     saveStatus('');
     el('editor').hidden = false;
     if(location.hash==='#editor')el('editor').scrollIntoView();
-    status('운영진 권한이 확인됐습니다. 대표 사진을 변경할 수 있습니다.');
+    status('');
   } catch (error) {
     if (version !== accountVersion) return;
     el('signed-out').hidden = !!sessionUserId;

@@ -181,7 +181,7 @@ export const copyFields = [
     "group": "성장 트랙",
     "type": "text",
     "max": 500,
-    "default": "조종과 기체 운영에 집중하는 트랙, 알고리즘과 소프트웨어를 다루는 트랙. 초보자도 체계적으로 배울 수 있습니다."
+    "default": "운용 트랙에서는 기체를 조립하고 비행 임무를 수행해요. 개발 트랙에서는 PX4와 Gazebo로 자율비행을 실습하고 직접 코드를 작성해요."
   },
   {
     "key": "tracks.op1.title",

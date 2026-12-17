@@ -4,7 +4,7 @@ export async function application(client,user,root){
  if(!root.isConnected)return;
  if(error){root.textContent='가입 신청서를 불러올 수 없습니다. 새로고침하거나 chungh@sjcu.ac.kr로 문의해 주세요.';return}
  if(a?.state==='submitted'){
-  root.textContent='신청서를 접수했습니다. 운영진이 신청 내용과 회비를 확인한 뒤 승인합니다. 이 페이지에서 처리 결과를 확인하세요.';
+  root.textContent='신청서를 받았어요. 운영진이 신청 내용과 회비 납부를 확인한 뒤 이곳에서 승인 결과를 알려드릴게요.';
   return;
  }
  const returned=a?.state==='returned';
@@ -21,7 +21,7 @@ export async function application(client,user,root){
  <label><input type="checkbox" required name="privacy"> 개인정보 수집 및 이용에 동의합니다.</label>
  <label><input type="checkbox" required name="directory"> 승인 후 이름·트랙·레벨·점수·최근 승급일이 홈페이지에 공개되는 데 동의합니다.</label></div>
  <p role="alert"></p><button class="primary">${returned?'수정 후 다시 제출':'가입 신청서 제출'}</button></form>`;
- root.querySelector('.status').textContent=returned?'보완 요청 · '+a.feedback:'신청서 제출 → 운영진 검토 및 회비 확인 → 가입 승인 · 학기당 10만 원';
+ root.querySelector('.status').textContent=returned?'보완 요청 · '+a.feedback:'회비는 학기당 10만 원입니다. 운영진이 신청 내용과 회비 납부를 확인한 뒤 가입을 승인해요.';
  const form=root.querySelector('form'),fields=form.elements;
  fields.email.value=user.email||'';
  for(const key of ['name','student_no','department','enrollment','motivation'])fields[key].value=a?.[key]??'';
@@ -35,6 +35,6 @@ export async function application(client,user,root){
   button.disabled=true;
   const {error}=await client.rpc('submit_application',{p_data:data,p_revision:a?.revision??-1});
   if(error){button.disabled=false;msg.textContent=error.code==='40001'?'신청 상태가 바뀌었습니다. 새로고침해 주세요.':'제출하지 못했습니다. 입력값과 연결 상태를 확인해 주세요.';return}
-  root.textContent='신청서를 접수했습니다. 운영진 검토와 회비 확인 후 이곳에서 승인 결과를 확인하세요.';
+  root.textContent='신청서를 받았어요. 운영진이 신청 내용과 회비 납부를 확인한 뒤 이곳에서 승인 결과를 알려드릴게요.';
  };
 }
