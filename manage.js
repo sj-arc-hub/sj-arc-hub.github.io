@@ -6,7 +6,7 @@ import {queue,review} from './review-applications.js';
 import {mediaView} from './gallery-view.js?v=20261213';
 import {youtubeId} from './gallery-media.js';
 import {prepareVideo} from './video-upload.js';
-import {projectManagement,projectForm} from './manage-projects.js';
+import {projectManagement,projectForm} from './manage-projects.js?v=1218';
 import {client,esc,result,rpc,auth,message,errorText,photoUrl,options,field,area,select,check,empty,albumCategories,statuses,levelLabel,task,modal,uploadPhoto,saveRecord,today,fail} from './community-core.js?v=20261213';
 const view=document.getElementById('view'),params=new URLSearchParams(location.search),section=params.get('section')||'team';
 let account={},people=[],members=[],accounts=[],albums=[],photos=[],requests=[],posts=[];

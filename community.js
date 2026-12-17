@@ -1,3 +1,4 @@
+import {clubIntro} from './club-intro.js';
 import {nav} from './site-shell.js?v=1215';
 import {albumId as filmAlbum} from './film-library.js';
 import {mediaView} from './gallery-view.js?v=20261213';
@@ -8,17 +9,9 @@ let account={},post=null,files=[],request=null,reviews=[];
 const id=params.get('id');
 const heading=(title,description,action='')=>`<div class="heading"><div><h1>${esc(title)}</h1><p>${esc(description)}</p></div>${action}</div>`;
 const manager=section=>account.admin?`<a class="primary" href="./manage.html?section=${section}">관리하기</a>`:'';
-function pager(count,size=24) {
-  const current=Math.max(0,Number(params.get('page'))||0), link=n=>{const p=new URLSearchParams(params);p.set('page',n);return '?'+p;};
+function pager(count,size=24,anchor='') {
+  const current=Math.max(0,Number(params.get('page'))||0), link=n=>{const p=new URLSearchParams(params);p.set('page',n);return '?'+p+anchor;};
   return count>size?`<nav class="pagination" aria-label="페이지">${current?`<a href="${esc(link(current-1))}">이전</a>`:''}<span>${current+1} / ${Math.ceil(count/size)}</span>${(current+1)*size<count?`<a href="${esc(link(current+1))}">다음</a>`:''}</nav>`:'';
-}
-function clubIntro(label,title,intro,link='') {
-  return `<div class="club-intro">
-    <div class="club-label">SJ-ARC　 /　 ${label}</div>
-    <h1>${title}<span>.</span></h1>
-    <p>${intro}</p>
-    ${link}
-  </div>`;
 }
 function person(p,role) {
   const portrait=photoUrl(p.photo_path);
@@ -46,21 +39,48 @@ async function team() {
     (groups?`<div class="club-people">${groups}</div>`:empty('운영진 소개를 준비하고 있어요.'))+
     '<div class="club-next"><h2>SJ-ARC와 함께하고 싶으신가요?</h2><a href="./SJ-ARC-Home.dc.html#join">가입 안내 보기　→</a></div>';
 }
-function steps(track,current){
- return '<div class="steps">'+levels[track].map((name,i)=>'<span class="'+(i<current?'filled':'')+'">'+(current?'':'<b>LV'+(i+1)+'</b> '+name)+'</span>').join('')+'</div>';
-}
 function tracks(){
- return '<div class="tracks">'+Object.keys(levels).map(track=>'<div><strong>'+track+'</strong>'+steps(track)+'</div>').join('')+'</div>';
+  return `<div class="tracks">${Object.entries(levels).map(([track,stages])=>`
+    <section><h2>${track} 트랙</h2>
+      <ol>${stages.map((name,i)=>`<li><span>LV${i+1}</span> ${name}</li>`).join('')}</ol>
+    </section>`).join('')}</div>`;
+}
+function memberRow(m){
+  const progress=levels[m.track].map((_,i)=>`<span class="${i<m.level?'filled':''}"></span>`).join('');
+  return `<tr>
+    <td>${esc(m.name)}</td><td><span class="level-track">${esc(m.track)}</span></td>
+    <td><span class="level-name">${esc(levelLabel(m.track,m.level))}</span><div class="steps" aria-hidden="true">${progress}</div></td>
+    <td>${esc(m.score)}점</td><td>${esc(m.promoted_on||'—')}</td>
+  </tr>`;
 }
 async function directory() {
-  const track=params.get('track')||'',q=params.get('q')||'',offset=Math.max(0,Number(params.get('page'))||0)*50;
-  let query=client.from('member_directory').select('*',{count:'exact'}).order('level',{ascending:false}).order('name').range(offset,offset+49);
-  if(track)query=query.eq('track',track);if(q)query=query.ilike('name',`%${q}%`);
+  const track=params.get('track')||'',q=(params.get('q')||'').trim(),offset=Math.max(0,Number(params.get('page'))||0)*50;
+  let query=client.from('member_directory').select('*',{count:'exact'}).order('level',{ascending:false}).order('name').order('id').range(offset,offset+49);
+  if(track)query=query.eq('track',track);
+  if(q)query=query.ilike('name',`%${q}%`);
   const {data,error,count}=await query;if(error)throw error;
-  view.innerHTML=heading('레벨 현황','활동을 기록하고, 근거자료로 다음 단계에 도전합니다.',manager('members'))+tracks()+
-    `<form class="toolbar" method="get">${field('q','이름 검색',q,'type="search" maxlength="80"')}${select('track','트랙',[['','전체'],'운영','개발'],track)}<button type="submit">검색</button></form><div class="numbers"><span><strong>${count}</strong>명</span></div>`+
-    (data.length?`<div class="table-wrap"><table><thead><tr><th>이름</th><th>트랙</th><th>현재 레벨</th><th>누적 점수</th><th>최근 승급</th></tr></thead><tbody>${data.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.track)}</td><td><span class="level-name">${esc(levelLabel(m.track,m.level))}</span>${steps(m.track,m.level)}</td><td>${m.score}</td><td>${esc(m.promoted_on||'—')}</td></tr>`).join('')}</tbody></table></div>`:empty('조건에 맞는 회원이 없습니다.'))+pager(count,50)+
-    `<section class="panel"><h2>승급자료 제출</h2><p>세미나 발표, 문서화한 자료, 유튜브 영상 등을 근거로 제출합니다. 운영진의 승인 후 레벨 현황에 반영됩니다.</p><a class="primary" href="./SJ-ARC-Board.dc.html?category=${encodeURIComponent('승급자료')}">승급자료 게시판</a></section>`;
+  const filtered=!!(track||q);
+  view.innerHTML=clubIntro('LEVELS','레벨 현황','운영·개발 트랙별로 학우님들의 현재 레벨과 승급 기록을 확인해 보세요.',
+    '<a href="#promotion">승급 신청 방법　↓</a>'+manager('members'))+
+    tracks()+
+    `<section class="directory" id="members">
+      <div class="level-heading"><h2>${filtered?'검색 결과':'회원별 레벨'} <span>${count}명</span></h2>
+        ${filtered?'<a href="./SJ-ARC-Levels.dc.html#members">전체 보기 ↺</a>':''}
+      </div>
+      <form class="toolbar" method="get" action="#members">
+        ${field('q','이름 검색',q,'type="search" maxlength="80" placeholder="학우님 이름을 입력하세요"')}
+        ${select('track','트랙',[['','전체'],...Object.keys(levels)],track)}
+        <button type="submit">검색</button>
+      </form>
+      ${data.length?`<div class="table-wrap"><table aria-label="회원별 레벨과 승급 기록"><thead><tr><th>이름</th><th>트랙</th><th>현재 레벨</th><th>누적 점수</th><th>최근 승급</th></tr></thead>
+        <tbody>${data.map(memberRow).join('')}</tbody></table></div>`:empty(filtered?'검색 결과가 없어요. 이름이나 트랙을 다시 확인해 주세요.':'아직 등록된 회원이 없어요.')}
+      ${pager(count,50,'#members')}
+    </section>
+    <section class="club-next" id="promotion"><div><h2>다음 레벨에 도전해 보세요.</h2>
+      <p>세미나 발표 자료, 실습을 정리한 문서, 시연 영상 중 하나를 승급자료 게시판에 올려 주세요. ‘승급자료 공개·심사 요청’을 누르면 운영진이 검토하고, 승인 후 이곳에 새 레벨이 표시돼요.</p></div>
+      <a href="./SJ-ARC-Board.dc.html?category=${encodeURIComponent('승급자료')}">승급자료 게시판　→</a>
+    </section>`;
+  if(['#members','#promotion'].includes(location.hash))document.getElementById(location.hash.slice(1)).scrollIntoView();
 }
 function albumFilters() {
   const query=new URLSearchParams();
