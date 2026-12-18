@@ -171,15 +171,33 @@ html:has(.photo-viewer[open]){overflow:hidden}
 [data-page=projects] .lab-tool:hover{text-decoration:none}
 /* Member levels */
 [data-page=levels] .club-intro{--scene:url('./assets/films/p28.jpg')}
-.tracks{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr);gap:4vw}
-.tracks section{border-top:2px solid var(--ink);padding-top:20px}
-.tracks h2{font-size:clamp(22px,2vw,30px)}
-.tracks ol{display:flex;list-style:none;gap:6px;margin:18px 0 0;padding:0}
-.tracks li{flex:1;min-width:0;font-weight:650;padding:13px 0 0;font-size:17px;border-top:5px solid #5e9874}
-.tracks li span{display:block;font:650 14px/1.5 ui-monospace,monospace;color:#306245;margin-bottom:4px}
-.tracks li:nth-child(2){border-color:#3d7858}
-.tracks li:nth-child(3){border-color:#24593e}
-.tracks li:nth-child(4){border-color:var(--ink)}
+[data-page=levels] .club-intro a:not(.primary){margin-right:clamp(14px,2vw,32px)}
+.level-guide{scroll-margin-top:24px}
+.guide-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px}
+.guide-head h2{font-size:clamp(25px,2.5vw,38px);font-weight:800;margin:0}
+#guide-toggle{background:transparent;color:var(--brand);border:1px solid #9ab6a4;border-radius:28px;min-height:44px;padding:9px 17px;font-size:16px;font-weight:650;cursor:pointer}
+#guide-toggle:hover{background:#e3efdf}
+.level-guide>p{margin:12px 0 28px;color:var(--muted);font-size:17px;line-height:1.65}
+.tracks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,4vw,72px)}
+.tracks section{border-top:2px solid var(--ink)}
+.tracks h3{display:flex;align-items:center;gap:12px;margin:0;padding:20px 0;border-bottom:1px solid var(--rule);font-size:clamp(22px,2vw,30px);letter-spacing:-.04em}
+.tracks h3 span{background:var(--leaf);border-radius:20px;font-size:15px;letter-spacing:0;padding:4px 11px}
+.tracks details{margin:0;border-bottom:1px solid var(--rule)}
+.tracks summary{display:flex;align-items:center;gap:16px;list-style:none;min-height:72px;padding:16px 2px;color:var(--ink);line-height:1.4}
+.tracks summary::-webkit-details-marker{display:none}
+.tracks summary:hover .stage-title{color:#23734c}
+.level-guide :is(summary,button):focus-visible{outline:3px solid #236344;outline-offset:3px}
+.tracks summary:after{content:"";flex:none;width:9px;height:9px;margin:-5px 7px 0 auto;border:solid var(--brand);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tracks [open] summary:after{transform:rotate(225deg);margin-top:5px}
+.stage-no{flex:none;text-align:center;background:#e3eddf;color:#24533f;font:700 16px/1.5 ui-monospace,monospace;border-radius:10px;padding:8px 12px}
+.tracks [open] .stage-no{background:#184936;color:white}
+.stage-title{font-size:clamp(18px,1.5vw,22px);font-weight:730;letter-spacing:-.035em}
+.stage-title small{display:block;margin-top:2px;color:#53695d;font-size:15px;font-weight:500;letter-spacing:0}
+.stage-info{padding:0 2px 22px}
+.stage-info p{font-size:17px;line-height:1.7;margin:0;color:#314e41}
+.stage-info .stage-example{margin-top:14px;background:#eaf0e5;border-radius:14px;padding:16px 20px;font-size:16px}
+.stage-example strong{display:block;font-weight:750;color:#16543a;margin-bottom:4px}
+.level-guide .guide-tip{font-size:16px;margin:20px 0 0}
 .directory{margin-top:clamp(40px,5vw,74px);scroll-margin-top:24px}
 .level-heading{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
 .level-heading h2{display:flex;align-items:center;margin:0;font-weight:800;font-size:clamp(26px,2.5vw,38px);gap:14px}
@@ -220,7 +238,10 @@ html:has(.photo-viewer[open]){overflow:hidden}
  .project-list{gap:36px;margin-top:36px}
  .demo .youtube-load{gap:5px;font-size:16px}
  .demo .play-symbol{width:38px;height:38px;font-size:16px}
- .tracks li{font-size:clamp(13px,3.85vw,16px);letter-spacing:-.04em}
+ .tracks summary{gap:12px}
+ .stage-no{font-size:15px;padding:7px 9px}
+ .stage-info .stage-example{padding:14px 16px}
+ [data-page=levels] .club-intro a:not(.primary){font-size:15px;margin-right:12px}
  .directory .toolbar label:first-child{flex-basis:100%}
  .directory .toolbar button{padding-inline:20px}
  .directory tbody tr:first-child{border-top:2px solid var(--ink)}

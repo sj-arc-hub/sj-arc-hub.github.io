@@ -41,12 +41,6 @@ async function team() {
     (groups?`<div class="club-people">${groups}</div>`:empty('운영진 소개를 준비하고 있어요.'))+
     '<div class="club-next"><h2>SJ-ARC와 함께하고 싶으신가요?</h2><a href="./SJ-ARC-Home.dc.html#join">가입 안내 보기　→</a></div>';
 }
-function tracks(){
-  return `<div class="tracks">${Object.entries(levels).map(([track,stages])=>`
-    <section><h2>${trackLabel(track)} 트랙</h2>
-      <ol>${stages.map((name,i)=>`<li><span>LV${i+1}</span> ${name}</li>`).join('')}</ol>
-    </section>`).join('')}</div>`;
-}
 function memberRow(m){
   const cells=progress(m).map(r=>{
     const bar=levels[r.track].map((_,i)=>`<span class="${i<r.level?'filled':''}"></span>`).join('');
@@ -72,9 +66,10 @@ async function directory() {
   if(!both)response=await read('level');
   const {data,error,count}=response;if(error)throw error;
   const filtered=!!(track||q||(both&&order));
+  const {levelGuide,enableGuide}=await import('./level-guide.js');
   view.innerHTML=clubIntro('LEVELS','레벨 현황',both?'운용과 개발, 두 트랙에서 함께 성장해요. 학우님들의 레벨과 승급 기록을 한눈에 살펴보세요.':'운용·개발 트랙별로 학우님들의 현재 레벨과 승급 기록을 확인해 보세요.',
-    '<a href="#promotion">승급 신청 방법　↓</a>'+manager('members'))+
-    tracks()+
+    '<a href="#guide">단계별 안내 ↓</a><a href="#members">회원별 레벨 ↓</a><a href="#promotion">승급 신청 방법 ↓</a>'+manager('members'))+
+    levelGuide(levels,account.member)+
     `<section class="directory" id="members">
       <div class="level-heading"><h2>${filtered?'검색 결과':'회원별 레벨'} <span>${count}명</span></h2>
         ${filtered?'<a href="./SJ-ARC-Levels.dc.html#members">전체 보기 ↺</a>':''}
@@ -90,10 +85,12 @@ async function directory() {
       ${pager(count,50,'#members')}
     </section>
     <section class="club-next" id="promotion"><div><h2>다음 레벨에 도전해 보세요.</h2>
-      <p>${both?'승급자료를 작성할 때 운용과 개발 중 신청할 트랙을 골라 주세요. 두 트랙 모두 한 단계씩 따로 신청할 수 있어요. ':''}발표 자료, 실습 문서, 시연 영상 중 하나를 올려 주세요. ‘승급자료 공개·심사 요청’을 누르면 운영진이 검토하고, 승인 후 이곳에 새 레벨이 표시돼요.</p></div>
+      <p>게시판에서 ‘승급자료’를 선택하고 ${both?'신청할 트랙과 ':''}자료 유형을 고른 뒤 초안을 저장해 주세요. 파일이나 링크를 하나 이상 첨부하고 ‘승급자료 공개·심사 요청’을 누르면 운영진이 검토해요.</p>
+      <p>한 번에 한 단계씩, 트랙별로 따로 신청할 수 있어요. 글과 자료는 누구나 볼 수 있으니 학번이나 연락처는 가려 주세요.</p></div>
       <a href="./SJ-ARC-Board.dc.html?category=${encodeURIComponent('승급자료')}">승급자료 게시판　→</a>
     </section>`;
-  if(['#members','#promotion'].includes(location.hash))document.getElementById(location.hash.slice(1)).scrollIntoView();
+  enableGuide(view);
+  if(['#guide','#members','#promotion'].includes(location.hash))document.getElementById(location.hash.slice(1)).scrollIntoView();
 }
 function albumFilters() {
   const query=new URLSearchParams();
