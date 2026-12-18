@@ -1,3 +1,4 @@
+import {progress} from './member-tracks.js';
 import {nav} from './site-shell.js?v=1215';
 import {application} from './application.js?v=1218c';
 import { readableError } from './site-api.js';
@@ -56,6 +57,7 @@ async function refreshAccount() {
   el('management').hidden = true;
   el('pending').hidden = true;
   el('application').replaceChildren();
+  el('my-levels').replaceChildren();
   el('signed-out').hidden = true;
   try {
     const { data: { session }, error } = await client.auth.getSession();
@@ -81,6 +83,15 @@ async function refreshAccount() {
       admin:'가입 신청과 승급자료를 검토하고, 동아리 소식을 올려 보세요.'
     })[profile.role] || guestIntro;
     el('my-posts').hidden = profile.role !== 'member';
+    if(profile.role==='member'||profile.role==='admin'){
+      const {data:member}=await client.from('club_members').select('*').eq('user_id',session.user.id).eq('active',true).maybeSingle();
+      if(version!==accountVersion)return;
+      if(member)for(const text of [...progress(member).map(r=>r.label+' LV'+r.level),'누적 '+member.score+'점']){
+        const item=document.createElement('span');
+        item.textContent=text;
+        el('my-levels').append(item);
+      }
+    }
     if (profile.role !== 'admin') {
       settings = null; selected = null; releasePreview();
       el('pending').hidden = false;

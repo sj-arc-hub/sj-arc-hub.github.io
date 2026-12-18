@@ -1,4 +1,5 @@
-import {trackLabel,trackOptions} from './track-labels.js';
+import {dual,summary} from './member-tracks.js';
+import {trackOptions} from './track-labels.js';
 import {client,esc,rpc,select,area,check,modal,fail} from './community-core.js?v=20261213';
 let applications=[];
 export async function queue(accounts){
@@ -16,11 +17,11 @@ export function review(id,accounts,members,saved){
  if(!a||!user)return;
  const linked=members.find(m=>m.user_id===id);
  const matches=linked?[linked]:members.filter(m=>!m.user_id&&m.name===a.name);
- const roster=matches.length?[['','기존 명단 확인 후 선택'],...matches.filter(m=>m.active).map(m=>[m.id,m.name+' · '+trackLabel(m.track)+' LV'+m.level+' · '+m.score+'점'])]:[['new','신규 등록 · LV1 / 0점']];
+ const roster=matches.length?[['','기존 명단 확인 후 선택'],...matches.filter(m=>m.active).map(m=>[m.id,m.name+' · '+summary(m)+' · '+m.score+'점'])]:[['new','신규 등록 · LV1 / 0점']];
  modal('가입 신청 검토',`<div class="panel" style="overflow-wrap:anywhere"><h3>${esc(a.name)} · ${esc(a.enrollment)}</h3><p>${esc(user.email)}<br>${esc(a.department)} · ${esc(a.student_no)}</p><strong>${esc(a.interests.join(' · '))}</strong><p class="body-text">${esc(a.motivation)}</p><small>정보 이용 및 명단 공개 동의 · ${new Date(a.consent_at).toLocaleString('ko-KR')}</small></div>
  ${select('action','심사 결과',[['','선택해 주세요'],['approve','가입 승인 및 명단 등록'],['return','보완 요청']])}
  <div id="approval-fields" hidden>${select('member','회원 명단',roster)}
- ${matches.length?'<p>동명이인은 본인 확인 후 연결하세요. 기존 레벨과 점수는 유지됩니다. 비활동 회원은 명단에서 먼저 확인하세요.</p>':select('track','배정 트랙',[['','트랙 선택'],...trackOptions])}
+ ${matches.length?'<p>동명이인은 본인 확인 후 연결하세요. 기존 레벨과 점수는 유지됩니다. 비활동 회원은 명단에서 먼저 확인하세요.</p>':select('track',dual(members[0])?'처음 활동할 트랙 (두 트랙 모두 LV1로 등록)':'배정 트랙',[['','트랙 선택'],...trackOptions])}
  ${check('paid','이번 학기 회비 10만 원 입금을 확인했습니다.',false)}</div>
  <div id="return-fields" hidden>${area('feedback','신청자에게 전달할 보완 내용','','maxlength="500"')}</div>`,async d=>{
   const action=d.get('action'),member=d.get('member'),note=d.get('feedback').trim();

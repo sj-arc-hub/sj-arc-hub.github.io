@@ -114,5 +114,63 @@ test('community authorization, public evidence and transactional promotion',asyn
    assert.equal((await db.query('select role from public.profiles where id=$1',[a])).rows[0].role,'admin');
    assert.equal((await db.query('select * from public.post_files')).rows.length,1);
   });
+  const dual=await readFile(new URL('../supabase/009-dual-tracks.sql',import.meta.url),'utf8');
+  const first=async (sql,args)=>(await db.query(sql,args)).rows[0];
+  const draft=track=>member(()=>call(track?'cm_create_track_post':'cm_create_post',
+    ['승급자료','모의 비행 실습','테스트용 모의 비행 경로 비교 기록입니다.','https://example.test/flight','자료 문서화',...(track?[track]:[])]));
+  const publish=async post=>{
+    await member(()=>call('cm_post_action',[post.id,post.revision,'publish']));
+    return first('select * from promotion_requests where post_id=$1',[post.id]);
+  };
+  const roster=()=>first('select * from club_members where id=$1',[m.id]);
+  let other;
+  await t.test('009 preserves original records and outstanding reviews without adding audit events',async()=>{
+    await admin(()=>db.query("update club_members set active=true,score=127,promoted_on='2024-02-12' where id=$1",[m.id]));
+    const snapshot=async()=>Promise.all(['club_members','member_events','promotion_requests','promotion_reviews','community_posts'].map(async tab=>
+      (await db.query('select (to_jsonb(t)-\'other_level\'-\'other_promoted_on\') as record from '+tab+' t order by id')).rows));
+    const before=await snapshot();
+    await db.exec(dual);await db.exec(dual);
+    assert.deepEqual(await snapshot(),before);
+    const original=await roster();
+    assert.equal(original.other_level,1);
+    assert.equal(original.other_promoted_on,null);
+    const dir=await anon(()=>first('select * from member_directory where id=$1',[m.id]));
+    assert.equal(dir.operation_level,1);assert.equal(dir.development_level,3);
+    assert.equal('note' in dir||'user_id' in dir,false);
+    await member(async()=>assert.equal((await db.query('update club_members set other_level=3 returning *')).rows.length,0));
+    await admin(()=>assert.rejects(db.query("update club_members set track='운영' where id=$1",[m.id]),/Original track/));
+    await admin(()=>assert.rejects(db.query('update club_members set other_level=4 where id=$1',[m.id]),/check constraint/));
+    await admin(()=>assert.rejects(call('cm_import_members',[JSON.stringify([{name:'새 회원',track:'개발',level:2,score:3}])]),/Duplicate/));
+    await anon(()=>assert.rejects(call('cm_create_track_post',['자료','a','abcdefghijk','','','개발']),/permission denied/));
+    await assert.rejects(draft('기타'),/Invalid track/);
+    other=await publish(await draft('운영'));
+    assert.deepEqual([other.track,other.from_level,other.target_level],['운영',1,2]);
+    await assert.rejects(publish(await draft('운영')),/unique/);
+    assert.equal((await db.query("select * from promotion_requests where status='submitted'")).rows.length,2);
+  });
+  await t.test('independent approvals, limits and repeated migration preserve the other track and score',async()=>{
+    const before=await roster();
+    await admin(()=>call('cm_review',[other.id,1,'approved','운용 승인']));
+    const after=await roster();
+    assert.deepEqual([after.level,after.promoted_on,after.score],[before.level,before.promoted_on,127]);
+    assert.equal(after.other_level,2);assert.ok(after.other_promoted_on);
+    const pending=await first("select * from promotion_requests where status='submitted' and track='개발'");
+    await admin(()=>call('cm_review',[pending.id,1,'approved','기존 개발 승인']));
+    await assert.rejects(draft('개발'),/No next level/);
+    await assert.rejects(draft(),/No next level/);
+    const last=await publish(await draft('운영'));
+    await admin(()=>call('cm_review',[last.id,1,'approved','운용 승인']));
+    await assert.rejects(draft('운영'),/No next level/);
+    const final=await roster();
+    await db.exec(dual);
+    assert.deepEqual(await roster(),final);
+    assert.deepEqual([final.level,final.other_level,final.score],[4,3,127]);
+    const dir=await anon(()=>first('select * from member_directory where id=$1',[m.id]));
+    assert.deepEqual([dir.development_level,dir.operation_level],[4,3]);
+    const op=await admin(()=>first("insert into club_members(name,track,level,other_level) values('다른 회원','운영',2,4) returning *"));
+    const dir2=await anon(()=>first('select * from member_directory where id=$1',[op.id]));
+    assert.deepEqual([dir2.operation_level,dir2.development_level],[2,4]);
+    await admin(()=>assert.rejects(db.query('update club_members set other_level=5 where id=$1',[op.id]),/check constraint/));
+  });
  }finally{await db.close();}
 });

@@ -14,7 +14,7 @@ test('private applications, revision checks and atomic approval',async()=>{
  create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,unique(bucket_id,name));
  alter table storage.objects enable row level security;
  grant select,insert,update,delete on storage.objects to anon,authenticated;`);
- for(const f of ['001-site-foundation','003-community','008-applications','008-applications'])await db.exec(await readFile(new URL('../supabase/'+f+'.sql',import.meta.url),'utf8'));
+ for(const f of ['001-site-foundation','003-community','008-applications','008-applications','009-dual-tracks'])await db.exec(await readFile(new URL('../supabase/'+f+'.sql',import.meta.url),'utf8'));
  const [a,b,c]=[1,2,3].map(n=>'00000000-0000-4000-8000-00000000000'+n);
  await db.exec(`insert into auth.users(id) values('${a}'),('${b}'),('${c}');update profiles set role='admin' where id='${a}';set role authenticated;`);
  const login=id=>db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
@@ -26,12 +26,12 @@ test('private applications, revision checks and atomic approval',async()=>{
  await login(a);await assert.rejects(review(b,0,false));await review(b,0,false,'return');
  await login(b);await submit('이름','123',1);
  await login(a);await assert.rejects(review(b,0));await review(b,2);await assert.rejects(review(b,2));
- assert.equal((await db.query("select count(*)::int n from club_members m join profiles p on p.id=m.user_id where p.role='member' and m.level=1")).rows[0].n,1);
+ assert.equal((await db.query("select count(*)::int n from club_members m join profiles p on p.id=m.user_id where p.role='member' and m.level=1 and m.other_level=1")).rows[0].n,1);
  await login(c);await submit('기존','123');await login(a);await assert.rejects(review(c,0));
  assert.equal((await db.query('select * from club_members')).rows.length,1);
  await review(c,0,false,'return');await login(c);await submit('기존','456',1);
- await login(a);const m=(await db.query("insert into club_members(name,track,level) values('기존','운영',2) returning id")).rows[0];
+ await login(a);const m=(await db.query("insert into club_members(name,track,level,other_level,score) values('기존','운영',2,3,78) returning id")).rows[0];
  await assert.rejects(review(c,2));await review(c,2,true,'approve',m.id);
- assert.equal((await db.query('select level from club_members where user_id=$1',[c])).rows[0].level,2);
+ assert.deepEqual((await db.query('select level,other_level,score from club_members where user_id=$1',[c])).rows,[{level:2,other_level:3,score:78}]);
  }finally{await db.close()}
 });

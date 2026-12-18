@@ -1,11 +1,11 @@
 import {trackOptions} from './track-labels.js';
 import {client,modal,field,select,check,fail,result,saveRecord} from './community-core.js?v=20261213';
 
-export function directMember(saved){
+export function directMember(saved,both=false){
   modal('회원 간편 등록',`
-    <p>학우님의 Google 로그인이나 온라인 신청 없이 명단에 등록합니다. 새 회원은 LV1, 0점으로 시작합니다.</p>
+    <p>학우님의 Google 로그인이나 온라인 신청 없이 명단에 등록합니다. 새 회원은 ${both?'운용과 개발 모두 ':''}LV1, 0점으로 시작합니다.</p>
     ${field('name','학우 이름','','required maxlength="80" autocomplete="off" placeholder="이름을 입력하세요"')}
-    ${select('track','활동 트랙',[['','트랙 선택'],...trackOptions])}
+    ${select('track',both?'처음 활동할 트랙':'활동 트랙',[['','트랙 선택'],...trackOptions])}
     <p>이름과 트랙, 레벨, 점수, 최근 승급일은 레벨 현황에 공개됩니다.</p>
     ${check('permission','본인에게 명단 등록과 공개 동의를 받았습니다.',false)}
     ${check('paid','이번 학기 회비 10만 원 납부를 확인했습니다.',false)}

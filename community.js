@@ -1,3 +1,4 @@
+import {dual,progress,nextSteps} from './member-tracks.js';
 import {trackText,searchPostTitles,trackLabel,trackKey,trackOptions} from './track-labels.js';
 import {clubIntro} from './club-intro.js';
 import {nav} from './site-shell.js?v=1215';
@@ -47,21 +48,31 @@ function tracks(){
     </section>`).join('')}</div>`;
 }
 function memberRow(m){
-  const progress=levels[m.track].map((_,i)=>`<span class="${i<m.level?'filled':''}"></span>`).join('');
-  return `<tr>
-    <td>${esc(m.name)}</td><td><span class="level-track">${esc(trackLabel(m.track))}</span></td>
-    <td><span class="level-name">${esc(levelLabel(m.track,m.level))}</span><div class="steps" aria-hidden="true">${progress}</div></td>
-    <td>${esc(m.score)}점</td><td>${esc(m.promoted_on||'—')}</td>
-  </tr>`;
+  const cells=progress(m).map(r=>{
+    const bar=levels[r.track].map((_,i)=>`<span class="${i<r.level?'filled':''}"></span>`).join('');
+    return `<td class="level-cell"><span class="level-track">${r.label} </span><span class="level-name">${esc(levelLabel(r.track,r.level))}</span>
+      <div class="steps" aria-hidden="true">${bar}</div>
+      ${r.date?`<small>최근 승급 ${esc(r.date)}</small>`:''}</td>`;
+  }).join('');
+  return `<tr><td>${esc(m.name)}</td>${cells}<td class="level-score">${esc(m.score)}점</td></tr>`;
 }
 async function directory() {
-  const track=trackKey(params.get('track')||''),q=(params.get('q')||'').trim(),offset=Math.max(0,Number(params.get('page'))||0)*50;
-  let query=client.from('member_directory').select('*',{count:'exact'}).order('level',{ascending:false}).order('name').order('id').range(offset,offset+49);
-  if(track)query=query.eq('track',track);
-  if(q)query=query.ilike('name',`%${q}%`);
-  const {data,error,count}=await query;if(error)throw error;
-  const filtered=!!(track||q);
-  view.innerHTML=clubIntro('LEVELS','레벨 현황','운용·개발 트랙별로 학우님들의 현재 레벨과 승급 기록을 확인해 보세요.',
+  const value=trackKey(params.get('track')||''),track=trackOptions.some(([key])=>key===value)?value:'';
+  const q=(params.get('q')||'').trim(),offset=Math.max(0,Number(params.get('page'))||0)*50;
+  const order=trackKey(params.get('order')||'');
+  const sort=order==='개발'?'development_level':order==='운영'?'operation_level':'highest_level';
+  const read=column=>{
+    let query=client.from('member_directory').select('*',{count:'exact'}).order(column,{ascending:false}).order('name').order('id').range(offset,offset+49);
+    if(track)query=query.eq('track',track);
+    if(q)query=query.ilike('name',`%${q}%`);
+    return query;
+  };
+  let response=await read(sort);
+  const both=!['42703','PGRST204'].includes(response.error?.code);
+  if(!both)response=await read('level');
+  const {data,error,count}=response;if(error)throw error;
+  const filtered=!!(track||q||(both&&order));
+  view.innerHTML=clubIntro('LEVELS','레벨 현황',both?'운용과 개발, 두 트랙에서 함께 성장해요. 학우님들의 레벨과 승급 기록을 한눈에 살펴보세요.':'운용·개발 트랙별로 학우님들의 현재 레벨과 승급 기록을 확인해 보세요.',
     '<a href="#promotion">승급 신청 방법　↓</a>'+manager('members'))+
     tracks()+
     `<section class="directory" id="members">
@@ -70,15 +81,16 @@ async function directory() {
       </div>
       <form class="toolbar" method="get" action="#members">
         ${field('q','이름 검색',q,'type="search" maxlength="80" placeholder="학우님 이름을 입력하세요"')}
-        ${select('track','트랙',[['','전체'],...trackOptions],track)}
+        ${select('track',both?'첫 트랙':'트랙',[['','전체'],...trackOptions],track)}
+        ${both?select('order','레벨 정렬',[['','높은 레벨순'],['운영','운용 레벨순'],['개발','개발 레벨순']],order):''}
         <button type="submit">검색</button>
       </form>
-      ${data.length?`<div class="table-wrap"><table aria-label="회원별 레벨과 승급 기록"><thead><tr><th>이름</th><th>트랙</th><th>현재 레벨</th><th>누적 점수</th><th>최근 승급</th></tr></thead>
+      ${data.length?`<div class="table-wrap"><table class="${both?'dual-levels':''}" aria-label="회원별 레벨과 승급 기록"><thead><tr><th>이름</th>${both?'<th>운용</th><th>개발</th>':'<th>현재 레벨</th>'}<th>누적 점수</th></tr></thead>
         <tbody>${data.map(memberRow).join('')}</tbody></table></div>`:empty(filtered?'검색 결과가 없어요. 이름이나 트랙을 다시 확인해 주세요.':'아직 등록된 회원이 없어요.')}
       ${pager(count,50,'#members')}
     </section>
     <section class="club-next" id="promotion"><div><h2>다음 레벨에 도전해 보세요.</h2>
-      <p>세미나 발표 자료, 실습을 정리한 문서, 시연 영상 중 하나를 승급자료 게시판에 올려 주세요. ‘승급자료 공개·심사 요청’을 누르면 운영진이 검토하고, 승인 후 이곳에 새 레벨이 표시돼요.</p></div>
+      <p>${both?'승급자료를 작성할 때 운용과 개발 중 신청할 트랙을 골라 주세요. 두 트랙 모두 한 단계씩 따로 신청할 수 있어요. ':''}발표 자료, 실습 문서, 시연 영상 중 하나를 올려 주세요. ‘승급자료 공개·심사 요청’을 누르면 운영진이 검토하고, 승인 후 이곳에 새 레벨이 표시돼요.</p></div>
       <a href="./SJ-ARC-Board.dc.html?category=${encodeURIComponent('승급자료')}">승급자료 게시판　→</a>
     </section>`;
   if(['#members','#promotion'].includes(location.hash))document.getElementById(location.hash.slice(1)).scrollIntoView();
@@ -249,7 +261,7 @@ async function detail() {
   view.innerHTML=`<article class="article"><a class="board-back" href="./SJ-ARC-Board.dc.html?${esc(boardFilters().toString())}#posts">← 게시판 목록</a><div class="state-line"><span class="tag">${esc(post.category)}</span><span class="tag">${esc(statuses[post.state])}</span></div><h1>${esc(trackText(post.title))}</h1><p class="small muted">${esc(post.author_name)} · ${esc(post.created_at.slice(0,10))}</p>${requestInfo}`+
     (owns&&post.state==='draft'&&!locked?`<form id="edit-post" class="editor-form">${field('title','제목',post.title,'required maxlength="150"')}${area('body','활동 내용',post.body,'required minlength="10" maxlength="30000"')}${field('link','자료·유튜브 링크',post.link,'type="url" maxlength="2048"')}<button type="submit">본문 저장</button></form><section class="panel"><h2>첨부자료</h2>${fileList}<form id="attach"><label>파일 추가<input type="file" name="file" required accept=".pdf,.docx,.pptx,.xlsx,.txt,.zip,.jpg,.jpeg,.png,.webp"></label><p class="small muted">파일당 최대 25MB, 최대 10개. 영상은 유튜브 링크를 사용하세요.</p><button type="submit">파일 첨부</button></form></section><p class="readonly-note">공개하면 본문·자료 링크·첨부파일을 방문자 누구나 볼 수 있습니다. ${request?'제출 후에는 심사가 끝날 때까지 내용을 수정할 수 없습니다.':''}</p><div class="actions"><button class="primary" data-action="publish">${request?'승급자료 공개·심사 요청':'게시글 공개'}</button><button data-action="archive">작성 취소·보관</button></div>`:
       `<div class="body-text">${esc(post.body)}</div>${post.link?`<p>${external(post.link,'자료·영상 열기 ↗')}</p>`:''}<h2>첨부자료</h2>${fileList}<div class="actions">${owns&&!locked?`<button data-action="unpublish">작성 중으로 돌려 수정</button>${post.state!=='archived'?'<button data-action="archive">보관하기</button>':''}`:''}${account.admin?'<button data-action="pin">상단 고정 전환</button>':''}</div>`)+
-    (account.admin&&request?.status==='submitted'?`<section class="panel"><h2>승급 심사</h2><p>자료를 확인한 뒤 승인하면 회원 레벨이 LV${request.target_level}로 변경됩니다.</p><form id="review">${area('comment','심사 의견','','required minlength="2" maxlength="2000"')}${select('decision','심사 결과',[['approved','승급 승인'],['rejected','보완 요청']],'rejected')}<button class="primary" type="submit">심사 결과 저장</button></form></section>`:'')+'</article>';
+    (account.admin&&request?.status==='submitted'?`<section class="panel"><h2>승급 심사</h2><p>자료를 확인한 뒤 승인하면 ${esc(trackLabel(request.track))} 트랙만 LV${request.target_level}로 올라갑니다.</p><form id="review">${area('comment','심사 의견','','required minlength="2" maxlength="2000"')}${select('decision','심사 결과',[['approved','승급 승인'],['rejected','보완 요청']],'rejected')}<button class="primary" type="submit">심사 결과 저장</button></form></section>`:'')+'</article>';
   view.querySelectorAll('.history details').forEach((item,index)=>{
     const list=document.createElement('div');list.className='file-list';
     for(const savedFile of reviews[index]?.snapshot?.files||[]) {
@@ -269,14 +281,24 @@ view.addEventListener('click',event=>{
   const button=event.target.closest('[data-action]');if(!button)return;
   const action=button.dataset.action;
   if(action==='new-post') {
-    modal('글 작성',select('category','분류',categories.filter(c=>account.admin||c!=='공지'),!account.admin&&params.get('category')==='공지'?'자료':params.get('category')||'자료')+field('title','제목','','required maxlength="150"')+area('body','활동 내용','','required minlength="10" maxlength="30000"')+field('link','자료·유튜브 링크','','type="url" maxlength="2048"')+select('kind','승급자료 유형',['세미나 발표','자료 문서화','영상 발표'])+`<p class="readonly-note">먼저 초안을 저장한 다음 파일을 첨부하고 공개할 수 있어요.</p><p id="promotion-note" class="readonly-note">회원 명단에 연결된 계정으로 현재 트랙의 다음 레벨을 신청할 수 있어요. 파일이나 링크를 하나 이상 첨부해 주세요. 심사를 요청하면 본문과 첨부자료가 모두에게 공개됩니다.</p>`,async d=>{
-      const created=await rpc('cm_create_post',{p_category:d.get('category'),p_title:d.get('title').trim(),p_body:d.get('body'),p_link:d.get('link').trim(),p_kind:d.get('kind')});
+    const choices=nextSteps(account.member);
+    const promote=choices.length?select('track','승급할 트랙',[['','트랙을 선택해 주세요'],...choices],choices.length===1?choices[0][0]:''):'';
+    const reason=account.member?.active?'신청 가능한 다음 레벨이 없어요.':'운영진에게 회원 명단과 Google 계정 연결을 요청해 주세요.';
+    modal('글 작성',select('category','분류',categories.filter(c=>account.admin||c!=='공지'),!account.admin&&params.get('category')==='공지'?'자료':params.get('category')||'자료')+field('title','제목','','required maxlength="150"')+area('body','활동 내용','','required minlength="10" maxlength="30000"')+field('link','자료·유튜브 링크','','type="url" maxlength="2048"')+promote+select('kind','승급자료 유형',['세미나 발표','자료 문서화','영상 발표'])+`<p class="readonly-note">먼저 초안을 저장한 다음 파일을 첨부하고 공개할 수 있어요.</p><p id="promotion-note" class="readonly-note">${choices.length?'선택한 트랙의 다음 레벨을 신청해요. 파일이나 링크를 하나 이상 첨부해 주세요. 심사를 요청하면 본문과 첨부자료가 모두에게 공개됩니다.':reason}</p>`,async d=>{
+      const promotion=d.get('category')==='승급자료';
+      if(promotion&&!choices.length)fail(reason);
+      if(promotion&&!d.get('track'))fail('승급할 트랙을 선택해 주세요.');
+      const args={p_category:d.get('category'),p_title:d.get('title').trim(),p_body:d.get('body'),p_link:d.get('link').trim(),p_kind:d.get('kind')};
+      const created=promotion&&dual(account.member)
+        ? await rpc('cm_create_track_post',{...args,p_track:d.get('track')})
+        : await rpc('cm_create_post',args);
       // Let the save task finish before navigation so its unload guard is released.
       setTimeout(()=>{location.href=`./SJ-ARC-Board.dc.html?id=${created.id}`;},0);
     });
     const form=document.getElementById('dialog-form');
     const updateKind=()=>{
       const hide=form.elements.category.value!=='승급자료';
+      if(form.elements.track)form.elements.track.closest('label').hidden=hide;
       form.elements.kind.closest('label').hidden=hide;
       form.querySelector('#promotion-note').hidden=hide;
     };
